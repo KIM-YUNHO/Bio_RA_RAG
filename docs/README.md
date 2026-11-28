@@ -1,9 +1,9 @@
 # 문서 안내
 
 - 작성: 2026-10-14 14:10 KST
-- 최종 수정: 2026-10-16 16:50 KST (`current/` 현재 서빙 상태 파트별 문서 추가. 이전: 10-15 17:32 자료 수집·적재 창 연결)
+- 최종 수정: 2026-11-29 03:27 KST (루트 README를 영문 프로젝트 소개로 바꾸고 기존 내용을 `project/TEAM_GUIDE.md`로 옮김. 이전: 10-16 16:50 `current/` 현재 서빙 상태 파트별 문서 추가)
 
-처음 읽는 순서: [현재 서빙 상태](current/README.md) → 루트 [README](../README.md) → [운영 원칙](PIPELINE_PRINCIPLES.md) → 관심 영역 문서. 아래 날짜가 붙은 문서는 당시 기록이므로, 지금 서비스가 어떤 데이터·설정으로 도는지는 `current/`를 먼저 본다.
+처음 읽는 순서: 루트 [README](../README.md)(영문 프로젝트 소개) → [현재 서빙 상태](current/README.md) → [팀 운영 안내](project/TEAM_GUIDE.md)(폴더 구조·데이터 버전·로컬 설치) → [운영 원칙](PIPELINE_PRINCIPLES.md) → 관심 영역 문서. 아래 날짜가 붙은 문서는 당시 기록이므로, 지금 서비스가 어떤 데이터·설정으로 도는지는 `current/`를 먼저 본다.
 
 ## current — 현재 서빙 상태 (서빙 구성이 바뀌면 여기부터 고친다)
 
@@ -56,6 +56,7 @@
 
 | 문서 | 내용 |
 | :-- | :-- |
+| [TEAM_GUIDE.md](project/TEAM_GUIDE.md) | 팀 운영 안내(이전 루트 README): 폴더 구조, 데이터 버전, Windows 로컬 설치·실행 명령, pgvector 통합 시 볼 곳, 제약, 변경 이력 |
 | [STRUCTURED_FACT_LAYER_DESIGN_2026-10-25.md](project/STRUCTURED_FACT_LAYER_DESIGN_2026-10-25.md) | 허가일·MAH·유효기간·라벨 용량·PK 표 값처럼 RAG 대신 공식 목록 조회·사전 추출 사실·코드 계산으로 답할 부분의 설계(설계안, 미구현) |
 | [RA_WORKSPACE_IMPLEMENTATION_PLAN_2026-10-15.md](project/RA_WORKSPACE_IMPLEMENTATION_PLAN_2026-10-15.md) | 현재 코드·서비스를 확인한 RA 파이프라인·단계 메모·협력사 이슈·적재 에이전트 운영창의 구현 과제, 재사용 범위, 의존관계와 완료 기준 |
 | [SHARED_BASELINE_MIGRATION_2026-10-14.md](project/SHARED_BASELINE_MIGRATION_2026-10-14.md) | project_shared 이관 기록: 원본→대상 매핑, 경로 수정, 제외 목록, 검증, 제약 |
