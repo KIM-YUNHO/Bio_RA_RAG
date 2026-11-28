@@ -259,7 +259,7 @@ uv run python -X utf8 -B -m unittest pipelines.pipeline_h.test_policy pipelines.
 
 This was a team project, built in October 2026. <!-- TODO: team size and members -->
 
-**My role: Team Lead, end-to-end system design and integration.** <!-- TODO: adjust wording -->
+**My role: Team Lead · End-to-end system design & integration**
 
 - Defined the problem from RA workflow research and scoped the first domain (ustekinumab biosimilars across EMA, FDA and Health Canada).
 - Designed the end-to-end workflow, from the ingestion agent through preprocessing, indexing, retrieval and verified generation to the web service, and integrated each stage into one versioned pipeline.

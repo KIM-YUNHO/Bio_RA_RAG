@@ -85,3 +85,22 @@ data/runs/retrieval_gold_2026-10-16_*
 data/runs/retrieval_stability_2026-10-14/
 data/runs/stability_2026-10-16*
 data/runs/stable_queries_2026-10-16*
+
+# Portfolio cleanup (2026-11-29): experiment outputs and run records taken out of git (git rm --cached).
+# They stay in git history; restore them into a working tree with
+#   git restore --source=f47d797 --worktree -- <path>
+# Files that code or tests read, and files the docs link to as evidence, stay tracked even inside these folders
+# (ignore rules do not affect tracked files), e.g.:
+#   data/runs/retrieval_scope_2026-10-15/nondefault_gold/gold.json (eval/build_retrieval_gold.py)
+#   data/runs/answer_eval_2026-10-15/cases.json, dev_rubric.json (evaluation inputs)
+#   data/versions/01_pilot_baseline_2026-10-10/records/service_release.json (pipelines/pipeline_h/prepare.py)
+#   data/runs/statistical_table_generalization_2026-10-14/{4.9.3,4.9.4,compare_*}.json and others linked from docs/
+data/runs/[0-9]*T[0-9]*Z.*
+data/runs/e2e_enumeration_2026-10-15/
+data/runs/retrieval_noise_2026-10-15/
+data/runs/retrieval_scope_2026-10-15/
+data/runs/statistical_table_generalization_2026-10-14/
+data/runs/answer_eval_2026-10-15/*.log
+data/runs/rag_updates_2026-10-09/
+data/runs/h_v2_rag_development_2026-10-14_v1/
+data/versions/01_pilot_baseline_2026-10-10/records/run_rag_finalization_2026-10-10_v2/

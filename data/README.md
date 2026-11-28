@@ -1,7 +1,7 @@
 # data — 원본·전처리·임베딩 데이터
 
 - 작성: 2026-10-14 13:46 KST
-- 최종 수정: 2026-10-14 14:59 KST (수집 코드 경로를 `collection/`으로 표기. 14:45 03 H v2 표 회수 후보 추가, `versions.json`의 latest를 03으로 변경)
+- 최종 수정: 2026-11-29 03:50 KST (6절 추가: 실험 산출물·실행 기록 764개 git 추적 해제. 이전: 10-14 14:59 수집 코드 경로를 `collection/`으로 표기)
 
 원본 프로젝트(`C:\Users\Admin\Documents\biosimilar_collection`)에서 **바이트 그대로 복사**한 데이터다. 복사 후 sha256과 폴더별 파일 수·크기를 원본과 대조했다([이관 기록](../docs/project/SHARED_BASELINE_MIGRATION_2026-10-14.md)).
 
@@ -76,3 +76,23 @@ data/
 ## 5. 옮기지 않은 데이터
 
 계보에 있는 중간 릴리스, pipeline_h v1(2.8GB), 스테이징 수집본(`product_search/data`, 832MB), 과거 OCR·evidence·후보 색인 등은 복사하지 않았다. 목록과 이유는 [`versions/versions.json`](versions/versions.json)의 `identified_not_copied`와 [이관 기록](../docs/project/SHARED_BASELINE_MIGRATION_2026-10-14.md)에 있다. 모두 원본 프로젝트에 그대로 남아 있다.
+
+## 6. git에서 추적 해제한 실험 산출물 (2026-11-29)
+
+포트폴리오 정리로 실험 산출물과 실행 기록 764개(약 16MB)를 git 추적에서 뺐다(`git rm --cached`). 파일을 지운 것이 아니라 git이 더 이상 관리하지 않는 것이며, 내용은 git 이력에 남아 있다. 목록은 루트 `.gitignore` 맨 아래 블록에 있다.
+
+| 추적 해제 | 내용 |
+| :-- | :-- |
+| `runs/<시각>Z.*` | 2026-10-01~07 수집 실행 로그(downloads·errors·summary) |
+| `runs/e2e_enumeration_2026-10-15/`, `runs/retrieval_noise_2026-10-15/`, `runs/retrieval_scope_2026-10-15/`, `runs/statistical_table_generalization_2026-10-14/` | 평가 실험의 계획 변형·점수·로그 |
+| `runs/answer_eval_2026-10-15/*.log`, `runs/prompt_rework_2026-10-15/`, `runs/rag_updates_2026-10-09/`, `runs/h_v2_rag_development_2026-10-14_v1/` | 실험 로그·중간 기록 |
+| `versions/01_pilot_baseline_2026-10-10/records/run_rag_finalization_2026-10-10_v2/` | 파일럿 릴리스의 검증·캐시 감사·후속 평가 기록(575개) |
+
+그대로 추적하는 것: 코드·테스트가 읽는 파일(`runs/corpus_update_2026-10-09/`, `runs/ra_today_completion_2026-10-12_v3/C04.json`, `runs/retrieval_scope_2026-10-15/nondefault_gold/gold.json`, `versions/01_…/records/service_release.json`, `versions/02_…/records/intake_manifest.json` 등), 평가 문항·골든셋(`runs/guard_2026-10-15/`, `runs/retrieval_gold_2026-10-16/gold.json`, `runs/answer_eval_2026-10-15/cases.json`), 현재 평가 근거(`runs/selection_evidence_2026-10-19/`), 공통 지침 원문(`runs/ra_guideline_refresh_2026-10-12_v1/`), 문서가 근거로 링크하는 파일.
+
+**주의:** 이 커밋을 pull하면 git이 각 PC의 작업 폴더에서 해당 파일을 지운다. 로컬에 다시 두려면 pull 뒤 프로젝트 루트에서 다음을 실행한다(파일은 무시 목록에 있으므로 다시 추적되지 않는다).
+
+```powershell
+git restore --source=f47d797 --worktree -- data/runs data/versions/01_pilot_baseline_2026-10-10/records
+```
+
