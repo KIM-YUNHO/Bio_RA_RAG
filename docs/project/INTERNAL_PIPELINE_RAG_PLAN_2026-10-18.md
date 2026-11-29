@@ -40,11 +40,11 @@
 코드 근거:
 
 - [질문 입력과 파이프라인 호출](../../rag_service/__main__.py#L92): `submit`은 question/products/jurisdictions/documents/include_nondefault/conversation_id만 수용한다.
-- [단계별 메모](../../rag_service/workspaces.py#L20): 단계는 메모 분류이며 자동 검색 필터나 필수 시험 목록이 아니다.
-- [현재 출처 제한](../../rag/service_scope.py#L4): EMA/FDA/Health Canada/ClinicalTrials.gov와 EU/US/CA/sponsor만 허용한다.
-- [질문 의도 범위](../../rag/ra_intent.py#L19): 등록 제품의 규제·임상 자료 중심이며 회사 업무자료를 위한 의도 정의가 없다.
-- [현재 질문 초안](../../rag/ra_memo.py#L56): 미확인 항목별 일반 질문 템플릿이며, 일반 의미 충돌 탐지 기능도 아니다.
-- [요청 본문 기록](../../rag/openai_chat.py#L95): 메시지를 telemetry에 보관하고 요청 payload를 파일에 기록한 뒤 외부 모델 API를 호출한다.
+- [단계별 메모](../../rag_service/workspace/workspaces.py#L20): 단계는 메모 분류이며 자동 검색 필터나 필수 시험 목록이 아니다.
+- [현재 출처 제한](../../rag/retrieval/service_scope.py#L4): EMA/FDA/Health Canada/ClinicalTrials.gov와 EU/US/CA/sponsor만 허용한다.
+- [질문 의도 범위](../../rag/ra/ra_intent.py#L19): 등록 제품의 규제·임상 자료 중심이며 회사 업무자료를 위한 의도 정의가 없다.
+- [현재 질문 초안](../../rag/ra/ra_memo.py#L56): 미확인 항목별 일반 질문 템플릿이며, 일반 의미 충돌 탐지 기능도 아니다.
+- [요청 본문 기록](../../rag/llm/openai_chat.py#L95): 메시지를 telemetry에 보관하고 요청 payload를 파일에 기록한 뒤 외부 모델 API를 호출한다.
 - [현행 색인](../current/03_INDEX_CHUNK_EMBEDDING.md), [업무 화면·권한](../current/06_SERVICE_UI.md), [현재 평가 범위](../current/07_EVALUATION.md).
 
 로컬 8885·8775의 `GET /api/summary`도 읽기 전용으로 확인했다. 둘 다 `ra-research-rag-4.10.3`, `vector_store: pgvector`를 반환했다. 수치·의미 정확성 인증과 지침 현행성 확인 플래그는 모두 false였다. 신규 질의를 제출하거나 전체 테스트를 재실행하지 않았다.

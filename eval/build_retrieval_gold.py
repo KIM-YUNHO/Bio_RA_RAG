@@ -15,13 +15,14 @@ A group is satisfied when ANY of its (document_id, pdf_page) pages is retrieved.
 
   python eval/build_retrieval_gold.py --output data/runs/retrieval_gold_2026-10-16/gold.json
 """
-import argparse, glob, json, re, sys
+import argparse, glob, json, os, re, sys
 from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-QA_DIR = Path(r'C:\Users\Admin\Documents\QA_candidates')
+# QA_candidates v0.2 is kept outside the repository; by default in a folder next to the project.
+QA_DIR = Path(os.environ.get('BIOSIM_QA_CANDIDATES_DIR', ROOT.parent / 'QA_candidates'))
 QA_DOCS = {'WEZENLA_FDA_CHEMR': 'FDA:761285Orig1s000,761331Orig1s000:ChemR'}
 CHUNKS = ['data/versions/03_pipeline_h_v2_table_recovery_2026-10-14/embedded/candidate_final/chunks.jsonl',
           'data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/chunks.jsonl']

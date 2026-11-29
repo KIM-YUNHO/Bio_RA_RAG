@@ -34,7 +34,7 @@
 
 기본 검색 밖 자료는 사용자 옵션이나 조사 항목이 요구하는 문서 역할에 따라 추가될 수 있다. 평가 보류·실행 금지·표현 검토 상태는 별도의 필터로 유지한다. 기존 평가 보류 9문서는 운영 범위에서 제외한다.
 
-근거: [서비스 시작 설정](../../scripts/start_ra_service.ps1), [RA 파이프라인](../../rag/ra_pipeline.py), [운영 릴리스](../../data/versions/01_pilot_baseline_2026-10-10/embedded/rag_finalization_2026-10-10_v2/release_manifest.json).
+근거: [서비스 시작 설정](../../scripts/start_ra_service.ps1), [RA 파이프라인](../../rag/ra/ra_pipeline.py), 운영 릴리스 (`data/versions/01_pilot_baseline_2026-10-10/embedded/rag_finalization_2026-10-10_v2/release_manifest.json`).
 
 ## 2. 색인 생성과 질문 처리는 분리된다
 
@@ -169,7 +169,7 @@ PDF 물리 페이지, 인쇄 쪽 번호, HTML의 로컬 렌더 페이지는 구�
 
 전체 본문 토큰의 최솟값은 1이고, 헤더를 포함한 임베딩 입력의 최댓값은 2,193이다. 현재 데이터에서 8,192토큰 한도까지 채우는 방식으로 청킹하고 있지는 않다. 특히 그림 검색 표현은 원본 이미지의 정보량과 달리 텍스트가 매우 짧을 수 있다.
 
-근거: [기본 청킹 설정·토큰 계산](../../rag/build_chunks.py), [fragment 분할·packing](../../rag/chunking.py), [전처리 청커·표 분할](../../rag/preprocessed_chunks.py).
+근거: [기본 청킹 설정·토큰 계산](../../rag/index/build_chunks.py), [fragment 분할·packing](../../rag/index/chunking.py), [전처리 청커·표 분할](../../rag/index/preprocessed_chunks.py).
 
 ## 5. 청크가 보존하는 메타데이터와 원문 범위
 
@@ -190,7 +190,7 @@ PDF 물리 페이지, 인쇄 쪽 번호, HTML의 로컬 렌더 페이지는 구�
 
 `retrieval_eligible=true`는 검색에 공급할 수 있다는 상태다. `numeric_evidence_eligible=false`, `semantic_status=unverified`는 수치·의미가 사전 인증되지 않았음을 표시한다. 실제 답변의 수치·조건 검사는 이후 단계에서 수행한다. 표현 문자열과 인용이 정확히 일치해도 OCR이나 표 귀속의 의미 오류가 자동으로 해결되는 것은 아니다.
 
-근거: [전처리 청크 스키마](../../rag/preprocessing_chunk_schema.py), [청킹 제외·범위 검사](../../rag/preprocessed_chunks.py).
+근거: [전처리 청크 스키마](../../rag/index/preprocessing_chunk_schema.py), [청킹 제외·범위 검사](../../rag/index/preprocessed_chunks.py).
 
 ## 6. 임베딩 전략
 
@@ -264,7 +264,7 @@ candidate/
 
 이번 H 후보에서는 총 11,445개 중 **145개 재사용, 11,300개 신규 생성**, 임베딩 외부 API 호출 0회가 기록돼 있다.
 
-근거: [임베더](../../rag/embed_index.py), [증분 재사용](../../rag/incremental_embeddings.py), [색인 로딩](../../rag/search.py), [릴리스 구성 검사](../../rag/release.py).
+근거: [임베더](../../rag/index/embed_index.py), [증분 재사용](../../rag/index/incremental_embeddings.py), [색인 로딩](../../rag/retrieval/search.py), [릴리스 구성 검사](../../rag/index/release.py).
 
 ## 7. 질문 해석과 제품 문서 검색
 
@@ -316,7 +316,7 @@ SQLite FTS5의 `unicode61` 토크나이저를 사용하고, 질의에서는 영�
 
 현재 RA dense 검색은 로컬 NumPy 행렬 내적이다. 선택형 cross-encoder 코드 `rag/rerank.py`는 존재하지만 이 운영 RA 검색 경로에서 호출하지 않는다. Qdrant를 통한 검색도 이 경로에 연결돼 있지 않다.
 
-근거: [질문 계획](../../rag/ra_tasks.py), [후속 질문](../../rag/followup.py), [RA 검색·다양성 유지](../../rag/ra_retrieval.py), [dense·BM25·RRF](../../rag/search.py).
+근거: [질문 계획](../../rag/ra/ra_tasks.py), [후속 질문](../../rag/retrieval/followup.py), [RA 검색·다양성 유지](../../rag/ra/ra_retrieval.py), [dense·BM25·RRF](../../rag/retrieval/search.py).
 
 ## 8. 공통 지침은 별도 페이지 단위 색인이다
 
@@ -337,7 +337,7 @@ SQLite FTS5의 `unicode61` 토크나이저를 사용하고, 질의에서는 영�
 
 문서의 등록 상태·발행일·발효일은 보존하지만, 서비스의 `current_guideline_validity_verified`는 `false`다. 저장된 과거 지침이나 제품 심사 사례를 현재의 일반 규제 요건으로 단정하지 않도록 검사한다.
 
-근거: [지침 생성·검색](../../rag/ra_sources.py), [지침 상태 레지스트리](GUIDELINE_STATUS_2026-10-12.json).
+근거: [지침 생성·검색](../../rag/ra/ra_sources.py), [지침 상태 레지스트리](GUIDELINE_STATUS_2026-10-12.json).
 
 ## 9. 검색 결과를 LLM에 공급할 문맥으로 바꾼다
 
@@ -381,7 +381,7 @@ SQLite FTS5의 `unicode61` 토크나이저를 사용하고, 질의에서는 영�
 
 현재 구조는 **답변 후 부족·상충을 일반적으로 판단해 여러 번 재검색하는 루프**까지 구현한 상태는 아니다.
 
-근거: [원문 패킷·문맥 예산](../../rag/ra_retrieval.py), [제한된 추가 검색](../../rag/ra_research.py), [생성 실행 예산](../../rag/openai_chat.py).
+근거: [원문 패킷·문맥 예산](../../rag/ra/ra_retrieval.py), [제한된 추가 검색](../../rag/ra/ra_research.py), [생성 실행 예산](../../rag/llm/openai_chat.py).
 
 ## 10. 답변 생성과 주장별 검증
 
@@ -424,7 +424,7 @@ SQLite FTS5의 `unicode61` 토크나이저를 사용하고, 질의에서는 영�
 
 문자 인용 일치·수치 검사·내부 LLM 검토는 전문가의 독립적인 임상·규제 정확도 인증과 다르다.
 
-근거: [생성·조건 검사](../../rag/ra_answer.py), [원문 구간 ID](../../rag/ra_spans.py), [내부 검토](../../rag/ra_review.py), [표 인용 관계](../../rag/ra_table_citations.py).
+근거: [생성·조건 검사](../../rag/ra/ra_answer.py), [원문 구간 ID](../../rag/ra/ra_spans.py), [내부 검토](../../rag/ra/ra_review.py), [표 인용 관계](../../rag/ra/ra_table_citations.py).
 
 ## 11. 질문 하나가 처리되는 예시
 
@@ -480,11 +480,11 @@ SQLite FTS5의 `unicode61` 토크나이저를 사용하고, 질의에서는 영�
 
 확인 파일:
 
-- [파이프라인 상태](../../pipelines/pipeline_h/runs/ustekinumab_20261014_v1/pipeline_status.json)
-- [후보 청킹 설정·집계](../../pipelines/pipeline_h/runs/ustekinumab_20261014_v1/candidate/chunks_summary.json)
-- [후보 임베딩 메타데이터](../../pipelines/pipeline_h/runs/ustekinumab_20261014_v1/candidate/emb/bge-m3/meta.json)
-- [벡터 재사용 기록](../../pipelines/pipeline_h/runs/ustekinumab_20261014_v1/candidate/embedding_reuse.json)
-- [최종 검증 로그](../../pipelines/pipeline_h/runs/ustekinumab_20261014_v1/logs/validate_release.log)
+- 파이프라인 상태 (`pipelines/pipeline_h/runs/ustekinumab_20261014_v1/pipeline_status.json`)
+- 후보 청킹 설정·집계 (`pipelines/pipeline_h/runs/ustekinumab_20261014_v1/candidate/chunks_summary.json`)
+- 후보 임베딩 메타데이터 (`pipelines/pipeline_h/runs/ustekinumab_20261014_v1/candidate/emb/bge-m3/meta.json`)
+- 벡터 재사용 기록 (`pipelines/pipeline_h/runs/ustekinumab_20261014_v1/candidate/embedding_reuse.json`)
+- 최종 검증 로그 (`pipelines/pipeline_h/runs/ustekinumab_20261014_v1/logs/validate_release.log`)
 
 ## 14. 확인 범위와 남은 한계
 

@@ -23,8 +23,8 @@ RA·규제 전략을 주 사용자로 두고, 임상개발·CMC 담당자가 같
 
 두 노션 페이지를 모두 읽었다.
 
-- [RA 근거 조사·미팅 준비 기획안 v2](https://app.notion.com/p/3edfaffe4cea81edaa80c4a487de66df): 규제 쟁점 조사에서 미국 FDA 미팅 질문 준비까지 연결하는 목표를 제안한다.
-- [방향 재정리·MVP 범위·검증 기준](https://app.notion.com/p/3edfaffe4cea81759fe4c64298bbe8a3): EMA의 PK·면역원성 조사, 비교표와 짧은 검토 메모를 우선한다.
+- RA 근거 조사·미팅 준비 기획안 v2 (팀 Notion, 비공개): 규제 쟁점 조사에서 미국 FDA 미팅 질문 준비까지 연결하는 목표를 제안한다.
+- 방향 재정리·MVP 범위·검증 기준 (팀 Notion, 비공개): EMA의 PK·면역원성 조사, 비교표와 짧은 검토 메모를 우선한다.
 
 후자의 좁은 범위를 첫 완료 단계로, 전자의 미팅 지원을 다음 완료 단계로 연결하면 방향이 일관된다. 초기 EMA 선례는 EU 심사에서 관찰한 사실이며, FDA 기준을 설명하려면 미국 공식 근거를 별도로 연결해야 한다.
 
@@ -38,7 +38,7 @@ RA·규제 전략을 주 사용자로 두고, 임상개발·CMC 담당자가 같
 | 정답셋 147행 모두 AI 초안이며 사람 라벨·전문가 검수는 없음 | 전문가 검수나 독립 정답 검증을 완료했다고 표현할 수 없음 |
 | BM25 37/54, 하이브리드 38/54 | 정답 근거 페이지가 상위 5페이지에 포함된 질의 수. 답변 정확도·현업 절감률이 아님 |
 
-근거: [README](C:/Users/Admin/Documents/biosimilar_collection/README.md:28), [검색 비교 결과](C:/Users/Admin/Documents/biosimilar_collection/docs/rag/RAG_POC_RESULTS.md:22), [후속 계획의 실제 데이터 문제](C:/Users/Admin/Documents/biosimilar_collection/docs/temp/project/BIOSIMILAR_PROJECT_NEXT_STEPS.md:45).
+근거(원본 작업 폴더 `biosimilar_collection`의 문서, 이 저장소에는 없음): README (`README.md` 28행), 검색 비교 결과 (`docs/rag/RAG_POC_RESULTS.md` 22행), 후속 계획의 실제 데이터 문제 (`docs/temp/project/BIOSIMILAR_PROJECT_NEXT_STEPS.md` 45행).
 
 검색 평가는 정답 제품 필터를 제공한 상태에서 수행했고, 질문도 정답셋에서 만들었다. 한편 같은 사실이 다른 문서에 있으면 허용 페이지 목록 밖이라는 이유로 오답 처리할 수 있다. 따라서 성능을 과대평가하는 조건과 유효한 근거를 과소평가하는 조건이 함께 있다. 이미 수행한 평가의 의미를 정확히 제한하는 것이 포트폴리오 신뢰도를 높인다.
 
@@ -188,7 +188,7 @@ flowchart LR
 
 일반 RAG 기준선은 기존 BM25·용어집 번역·명시적 조건 선택을 충분히 사용하도록 구성한다. 같은 모델·파서·자료·출력 형식·호출 예산에서 적응적 검색을 켜고 끄는 비교가 필요하다. 검색 횟수 증가가 만든 효과와 쟁점 분해·도구 선택의 효과도 구분한다.
 
-현재 자료에서는 임베딩 모델 추가 비교보다 검토 메모의 정확도와 원문 확인 흐름을 먼저 완성하는 편이 투자 가치가 크다. 기존 문서에서 제품 필터 자동 추출은 보류된 상태이므로 이번 보고서는 변경 제안만 한다. PoC 입력 폼으로 제품·관할을 명시해도 된다. [보류와 필터 시험](C:/Users/Admin/Documents/biosimilar_collection/docs/temp/research/IDMP_ONTOLOGY_REVIEW.md:133)
+현재 자료에서는 임베딩 모델 추가 비교보다 검토 메모의 정확도와 원문 확인 흐름을 먼저 완성하는 편이 투자 가치가 크다. 기존 문서에서 제품 필터 자동 추출은 보류된 상태이므로 이번 보고서는 변경 제안만 한다. PoC 입력 폼으로 제품·관할을 명시해도 된다. 보류와 필터 시험 (원본 작업 폴더 `docs/temp/research/IDMP_ONTOLOGY_REVIEW.md` 133행)
 
 ## 10. 무엇을 측정하면 실제 솔루션 의미가 생기는가
 

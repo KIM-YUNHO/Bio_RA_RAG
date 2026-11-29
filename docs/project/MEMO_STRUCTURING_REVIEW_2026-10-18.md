@@ -26,8 +26,8 @@
 
 확인된 손실 지점:
 
-1. [workspaces.py:390](../../rag_service/workspaces.py#L390): 단일 claim을 저장할 때 text와 sources를 가져오지만 kind·task_ids·검토 정보를 함께 보존하지 않는다.
-2. [workspaces.py:395](../../rag_service/workspaces.py#L395): 전체 답변 저장은 본문 문자열과 모든 claim의 sources를 평탄화한다. 원래 claim별 관계가 메모 스냅샷에서 사라진다.
+1. [workspaces.py:390](../../rag_service/workspace/workspaces.py#L390): 단일 claim을 저장할 때 text와 sources를 가져오지만 kind·task_ids·검토 정보를 함께 보존하지 않는다.
+2. [workspaces.py:395](../../rag_service/workspace/workspaces.py#L395): 전체 답변 저장은 본문 문자열과 모든 claim의 sources를 평탄화한다. 원래 claim별 관계가 메모 스냅샷에서 사라진다.
 3. [pipeline-notes.js:71](../../rag_service/web/pipeline-notes.js#L71): 상세 화면은 memo.body 전체를 한 본문 요소로 표시한다.
 4. [pipeline-notes.js:94](../../rag_service/web/pipeline-notes.js#L94): 편집도 본문 textarea·단계·태그 중심이다.
 5. [app.js:70](../../rag_service/web/app.js#L70): 쟁점별 검토 메모 안에는 이미 claim 단위 저장 버튼이 있다. 메인 답변에는 전체 저장 버튼이 더 눈에 띄는 흐름이다.

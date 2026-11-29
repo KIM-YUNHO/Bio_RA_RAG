@@ -19,7 +19,7 @@
 | 청크 SHA-256 | `2b5684a27f444cfc08a4fe50c1a5047cbf53ee9c9577dd69807b220f25a7d905` |
 | 상태의 의미 | 전처리·색인된 범위를 제공하는 `partial`. 전체 코퍼스 완전성이나 수치·의미 정확도 인증을 뜻하지 않음 |
 
-근거: [라이브 확인 스냅샷](SERVING_SNAPSHOT_2026-10-19.json), [현재 색인 설명](../current/03_INDEX_CHUNK_EMBEDDING.md)(12–42행), [04 릴리스 매니페스트](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/release_manifest.json).
+근거: [라이브 확인 스냅샷](SERVING_SNAPSHOT_2026-10-19.json), [현재 색인 설명](../current/03_INDEX_CHUNK_EMBEDDING.md)(12–42행), 04 릴리스 매니페스트 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/release_manifest.json`).
 
 10월 14일 상세 가이드의 **10,088청크, 리랭커 미연결, H v1 검증 실패**는 당시 기록이다. 설계 설명을 참고할 수 있지만 현재 운영 규모·상태에는 이 문서와 위 스냅샷을 사용한다. [과거 기록과 현재 차이](../current/README.md)의 3절에 차이가 정리돼 있다.
 
@@ -42,7 +42,7 @@
 
 표·그림은 본문 overlap을 사용하지 않는다. 필요한 헤더·캡션 반복은 표·그림 문맥 관리 규칙으로 처리한다. 그림 원본을 BGE-M3에 직접 입력하는 이미지 임베딩 경로도 아니다.
 
-실제 04를 구성한 [03 청킹 설정](../../data/versions/03_pipeline_h_v2_table_recovery_2026-10-14/embedded/candidate_final/chunks_summary.json)과 [보충 run 설정](../../pipelines/pipeline_h/runs/supplement_20261014/candidate/chunks_summary.json)이 위 설정을 기록한다. 구현은 [전처리 청커](../../rag/preprocessed_chunks.py), [fragment 분할·packing](../../rag/chunking.py), 설계 설명은 [상세 가이드 4절](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md)(108–157행)이다.
+실제 04를 구성한 03 청킹 설정 (`data/versions/03_pipeline_h_v2_table_recovery_2026-10-14/embedded/candidate_final/chunks_summary.json`)과 보충 run 설정 (`pipelines/pipeline_h/runs/supplement_20261014/candidate/chunks_summary.json`)이 위 설정을 기록한다. 구현은 [전처리 청커](../../rag/index/preprocessed_chunks.py), [fragment 분할·packing](../../rag/index/chunking.py), 설계 설명은 [상세 가이드 4절](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md)(108–157행)이다.
 
 ### 보존하는 메타데이터
 
@@ -55,11 +55,11 @@
 | 품질·분할 | `representation`, `quality`, `ocr_status`, `chunking`, 인접 청크 ID |
 | 변경 추적 | `content_hash`, `page_hash`, `parsed_sha256` |
 
-`representation_start/end`의 기준은 선택된 전처리 표현 문자열이다. PDF 바이트 위치·화면 좌표는 아니며 PDF 영역은 `source_refs`·bbox로 연결한다. `retrieval_eligible=true`는 검색 공급 허용 상태다. `numeric_evidence_eligible=false`·`semantic_status=unverified`가 별도로 남아 있으므로 문자 인용 일치와 수치·의미 검증을 같은 것으로 보지 않는다. [상세 가이드 5절](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md)(174–193행), [전처리 청크 스키마](../../rag/preprocessing_chunk_schema.py).
+`representation_start/end`의 기준은 선택된 전처리 표현 문자열이다. PDF 바이트 위치·화면 좌표는 아니며 PDF 영역은 `source_refs`·bbox로 연결한다. `retrieval_eligible=true`는 검색 공급 허용 상태다. `numeric_evidence_eligible=false`·`semantic_status=unverified`가 별도로 남아 있으므로 문자 인용 일치와 수치·의미 검증을 같은 것으로 보지 않는다. [상세 가이드 5절](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md)(174–193행), [전처리 청크 스키마](../../rag/index/preprocessing_chunk_schema.py).
 
 ## 3. 현재 04 청크의 직접 집계
 
-2026-10-19에 [04 `chunks.jsonl`](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/chunks.jsonl)을 읽고 저장 필드 `n_tokens`·`n_tokens_with_header`를 집계했다. 토크나이저를 새로 실행한 값은 아니다. 파일 SHA-256은 라이브 스냅샷과 일치했다.
+2026-10-19에 `04 `chunks.jsonl`을 읽고 저장 필드 `n_tokens`·`n_tokens_with_header`를 집계했다. 토크나이저를 새로 실행한 값은 아니다. 파일 SHA-256은 라이브 스냅샷과 일치했다.
 
 P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위치이며, 종류별 본문 통계에는 헤더를 제외했다.
 
@@ -90,7 +90,7 @@ P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위�
 | 외부 임베딩 API | 없음 |
 | 사용하지 않는 BGE-M3 출력 | sparse·multi-vector. 키워드 검색은 별도 BM25 |
 
-근거: [현재 색인 설명](../current/03_INDEX_CHUNK_EMBEDDING.md)(64–71행), [04 임베딩 메타데이터](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json)(2–24행), [임베더](../../rag/embed_index.py)(40–47·122–160행), [상세 가이드 6절](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md).
+근거: [현재 색인 설명](../current/03_INDEX_CHUNK_EMBEDDING.md)(64–71행), 04 임베딩 메타데이터 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json`)(2–24행), [임베더](../../rag/index/embed_index.py)(40–47·122–160행), [상세 가이드 6절](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md).
 
 ### 점수와 동일성
 
@@ -103,9 +103,9 @@ P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위�
 | `loaded_state_sha256` | `5b967a9c96c282deab4ed597747d48ce21673ff6bdfa29fe6c49713aa4eb0a82` |
 | `tokenizer_sha256` | `a36343fdcf888cc8d4e5d2c7fc72ef9b37cc7ca9679338c7dd18fadd4982eae0` |
 
-근거: [04 메타데이터](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json)(11–24행), [증분 임베딩 구현](../../rag/incremental_embeddings.py), [상세 가이드 재사용 계약](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md)(253–263행).
+근거: 04 메타데이터 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json`)(11–24행), [증분 임베딩 구현](../../rag/index/incremental_embeddings.py), [상세 가이드 재사용 계약](../rag/RAG_PIPELINE_CHUNK_EMBEDDING_GUIDE_2026-10-14.md)(253–263행).
 
-04 메타데이터의 `embed_seconds=6.476`을 전체 15,682청크의 임베딩 시간으로 사용하면 안 된다. `fresh_full_corpus_embedding=false`인 합성 릴리스이며 구성요소의 부분 갱신·재사용 기록을 포함한다. `created_at`도 구성요소에서 이어진 과거 값이다. 전체 실행 시간은 각 run의 로그·메타데이터 범위를 확인해 별도로 계산해야 한다. [04 메타데이터](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json)(26–28·53–70행).
+04 메타데이터의 `embed_seconds=6.476`을 전체 15,682청크의 임베딩 시간으로 사용하면 안 된다. `fresh_full_corpus_embedding=false`인 합성 릴리스이며 구성요소의 부분 갱신·재사용 기록을 포함한다. `created_at`도 구성요소에서 이어진 과거 값이다. 전체 실행 시간은 각 run의 로그·메타데이터 범위를 확인해 별도로 계산해야 한다. 04 메타데이터 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json`)(26–28·53–70행).
 
 ## 5. 버전별 이력과 미채택 후보
 
@@ -135,7 +135,7 @@ P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위�
 | 본문 토큰 P50 / P90 / 최대 | 108 / 594 / 1,023 | 93 / 550 / 1,023 |
 | 헤더 포함 입력 P50 / P90 / 최대 | 182 / 716 / 2,264 | 171 / 688 / 2,268 |
 
-05에서는 본문 청크가 1,043개 늘었다. 표·그림은 개수와 본문 토큰 분포가 같았다. 절 정보가 더 많이 채워졌다는 구조 지표이며, 제목 귀속의 정확도·검색률·최종 답변 품질 향상을 증명하는 수치는 아니다. [04 저장 청크](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/chunks.jsonl), [05 저장 청크](../../data/versions/05_section_titles_2026-10-15/embedded/release/candidate/chunks.jsonl).
+05에서는 본문 청크가 1,043개 늘었다. 표·그림은 개수와 본문 토큰 분포가 같았다. 절 정보가 더 많이 채워졌다는 구조 지표이며, 제목 귀속의 정확도·검색률·최종 답변 품질 향상을 증명하는 수치는 아니다. 04 저장 청크 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/chunks.jsonl`), 05 저장 청크 (`data/versions/05_section_titles_2026-10-15/embedded/release/candidate/chunks.jsonl`).
 
 | 05 임베딩 구성요소 | 재사용 | 신규 계산 |
 | :-- | --: | --: |
@@ -143,13 +143,13 @@ P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위�
 | supplement 재청킹 | 1,984 | 2,396 |
 | 합계 | **7,087** | **9,638** |
 
-재사용·신규 합계는 05 전체 16,725개와 일치한다. [05 재청킹 보고서](../../data/versions/05_section_titles_2026-10-15/embedded/rechunk_report.json)(24–26·53–55행). 보고서는 청크 구조·입력 변화와 임베딩 재사용량을 기록하며, 05의 검색 품질 비열등성이나 미채택 이유에 대한 정량 결론을 제공하지는 않는다.
+재사용·신규 합계는 05 전체 16,725개와 일치한다. 05 재청킹 보고서 (`data/versions/05_section_titles_2026-10-15/embedded/rechunk_report.json`)(24–26·53–55행). 보고서는 청크 구조·입력 변화와 임베딩 재사용량을 기록하며, 05의 검색 품질 비열등성이나 미채택 이유에 대한 정량 결론을 제공하지는 않는다.
 
 ## 6. 모델·크기 비교의 근거 한계
 
 현재 확인한 자료에서 BGE-M3 유지 배경은 **로컬 처리, 외부 임베딩 API 없이 운영, 기존 1,024차원 색인·검색 경로 유지**다. 여러 임베딩 모델을 현재 H/04 코퍼스에서 공정 비교해 BGE-M3가 우승했다는 정량 근거는 확인하지 못했다. [발표 내용 근거 검토](../project/PRESENTATION_CONTENT_PLAN_2026-10-16.md)(185–203행).
 
-다만 “임베딩 모델 비교가 전혀 없었다”고도 단정하면 안 된다. [임베더 코드](../../rag/embed_index.py)(23–49행)에는 MedCPT·MedTE·BMRetriever·Qwen3-Embedding이 역사 재현용으로 남아 있고, [관련 연구 검토](../research/RELATED_RESEARCH_REVIEW_2026-10-06.md)(93행)는 이미 비교한 MedCPT 임베딩을 언급한다. 이 자료만으로 과거 비교군·데이터·결과를 복원하거나 현재 서비스의 모델 선정 실험으로 취급할 수는 없다.
+다만 “임베딩 모델 비교가 전혀 없었다”고도 단정하면 안 된다. [임베더 코드](../../rag/index/embed_index.py)(23–49행)에는 MedCPT·MedTE·BMRetriever·Qwen3-Embedding이 역사 재현용으로 남아 있고, [관련 연구 검토](../research/RELATED_RESEARCH_REVIEW_2026-10-06.md)(93행)는 이미 비교한 MedCPT 임베딩을 언급한다. 이 자료만으로 과거 비교군·데이터·결과를 복원하거나 현재 서비스의 모델 선정 실험으로 취급할 수는 없다.
 
 | 항목 | 확인한 것 | 아직 뒷받침하지 못하는 결론 |
 | :-- | :-- | :-- |
@@ -161,7 +161,7 @@ P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위�
 
 [H v2 평가의 해석 범위](../rag/H_V2_RAG_DEVELOPMENT_EVAL_2026-10-14.md)(37·221행)는 임베딩 모델·차원·정규화를 바꾼 실험이 아니며, 당시 실패 분석만으로 청크 크기·정규화·차원을 먼저 바꿀 근거가 부족하다고 명시한다.
 
-[역사 청킹 평가 도구](../../eval/eval_chunking.py)는 512·768·1,024 상한 후보를 만들고 기존 PoC의 캐시 질의·assessment 문서·qrels로 BM25/dense/hybrid를 비교하도록 작성돼 있다. S@1/5/10·nDCG@10·다른 시험 혼입률@5와 출처·벡터 무결성을 검사한다. 승격 가드는 각 kind/form/기관 셀의 S@5 유지, 다른 시험 비율 증가 2%p 이하이며 **통계적 유의성 검정은 아니다**(35–61·93–103·174–204행).
+역사 청킹 평가 도구 (`eval/eval_chunking.py`)는 512·768·1,024 상한 후보를 만들고 기존 PoC의 캐시 질의·assessment 문서·qrels로 BM25/dense/hybrid를 비교하도록 작성돼 있다. S@1/5/10·nDCG@10·다른 시험 혼입률@5와 출처·벡터 무결성을 검사한다. 승격 가드는 각 kind/form/기관 셀의 S@5 유지, 다른 시험 비율 증가 2%p 이하이며 **통계적 유의성 검정은 아니다**(35–61·93–103·174–204행).
 
 도구의 기본 입력·출력 위치인 `data/rag`는 이번 공유 작업 폴더에 없다. 따라서 도구 존재를 완료된 실험 결과로 간주하지 않았고, 이 도구를 그대로 실행해 현재 04 평가라고 부를 수도 없다. 현재 릴리스·질의·라벨에 맞춘 별도 입력 연결이 필요하다.
 
@@ -171,12 +171,12 @@ P50은 중앙값이다. P90은 오름차순 배열의 `floor((n-1) × 0.9)` 위�
 
 | 자료 | 재현·감사 용도 |
 | :-- | :-- |
-| [04 매니페스트](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/release_manifest.json) | 구성요소·릴리스·해시 |
-| [04 청크 요약](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/chunks_summary.json) | 03 + supplement 구성과 산출물 연결 |
-| [04 임베딩 메타데이터](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json) | 모델 동일성·차원·부분 재사용 |
-| [04 청크 ID](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/chunk_ids.json)·[벡터 파일](../../data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/doc.npy) | `chunks.jsonl` i번째 줄 = ID i번째 = 벡터 i번째 행 계약 |
-| [05 재청킹 보고서](../../data/versions/05_section_titles_2026-10-15/embedded/rechunk_report.json) | 규칙·청크 변화·재사용량 |
-| [문맥 수정 검증](../../data/runs/context_link_fix_2026-10-16/verification.json)·[재현 패킷](../../data/runs/context_link_fix_2026-10-16/controlled_context_replays.json)·[출처/코드 해시](../../data/runs/context_link_fix_2026-10-16/provenance.json) | 저장 색인을 바꾸지 않은 문맥 공급 단계 수정 확인 |
+| 04 매니페스트 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/release_manifest.json`) | 구성요소·릴리스·해시 |
+| 04 청크 요약 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/chunks_summary.json`) | 03 + supplement 구성과 산출물 연결 |
+| 04 임베딩 메타데이터 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/meta.json`) | 모델 동일성·차원·부분 재사용 |
+| 04 청크 ID (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/chunk_ids.json`)·벡터 파일 (`data/versions/04_pipeline_h_supplement_2026-10-14/embedded/release/candidate/emb/bge-m3/doc.npy`) | `chunks.jsonl` i번째 줄 = ID i번째 = 벡터 i번째 행 계약 |
+| 05 재청킹 보고서 (`data/versions/05_section_titles_2026-10-15/embedded/rechunk_report.json`) | 규칙·청크 변화·재사용량 |
+| 문맥 수정 검증 (`data/runs/context_link_fix_2026-10-16/verification.json`)·재현 패킷 (`data/runs/context_link_fix_2026-10-16/controlled_context_replays.json`)·출처/코드 해시 (`data/runs/context_link_fix_2026-10-16/provenance.json`) | 저장 색인을 바꾸지 않은 문맥 공급 단계 수정 확인 |
 | [재청킹 도구](../../pipelines/pipeline_h/rechunk_release.py) | 추출본을 고정한 별도 후보 생성. `--section-rules`로 버전 고정, `--no-publish`로 DB 자동 적재 차단 |
 
 파일 원문 패널·문맥 자료는 계속 필요하다. DB를 사용해도 PDF·추출본·`contexts`·`visual_*` 전체를 없앨 수 있는 구조는 아니다.

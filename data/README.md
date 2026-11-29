@@ -1,9 +1,9 @@
 # data — 원본·전처리·임베딩 데이터
 
 - 작성: 2026-10-14 13:46 KST
-- 최종 수정: 2026-11-29 03:50 KST (6절 추가: 실험 산출물·실행 기록 764개 git 추적 해제. 이전: 10-14 14:59 수집 코드 경로를 `collection/`으로 표기)
+- 최종 수정: 2026-11-29 04:10 KST (머리말의 원본 경로를 `%USERPROFILE%` 표기로. 03:50 6절 추가: 실험 산출물·실행 기록 764개 git 추적 해제. 이전: 10-14 14:59 수집 코드 경로를 `collection/`으로 표기)
 
-원본 프로젝트(`C:\Users\Admin\Documents\biosimilar_collection`)에서 **바이트 그대로 복사**한 데이터다. 복사 후 sha256과 폴더별 파일 수·크기를 원본과 대조했다([이관 기록](../docs/project/SHARED_BASELINE_MIGRATION_2026-10-14.md)).
+원본 프로젝트(`%USERPROFILE%\Documents\biosimilar_collection`)에서 **바이트 그대로 복사**한 데이터다. 복사 후 sha256과 폴더별 파일 수·크기를 원본과 대조했다([이관 기록](../docs/project/SHARED_BASELINE_MIGRATION_2026-10-14.md)).
 
 ## 1. 구성
 
@@ -40,7 +40,7 @@ data/
 | :-- | :-- | :-- | :-- |
 | 원래 이름 | `rag_finalization_2026-10-10_v2` | `pipeline_h/runs/ustekinumab_20261014_v2` | `data/runs/h_v2_rag_development_2026-10-14_luna_v1/native_candidate_v2/release_final` |
 | 상태 | RA 서비스(8775/8875) 운영 색인 | 생성·검증 완료, 서비스 전환 안 함 | 별도 검토 후보, 서비스 전환 안 함 |
-| 만든 코드 | [pipelines/backup_pilot](../pipelines/backup_pilot/README.md) | [pipelines/pipeline_h](../pipelines/pipeline_h/README.md) | 02 + `eval/h_v2_native_candidate.py`, `eval/finalize_h_v2_native_candidate.py` |
+| 만든 코드 | pipelines/backup_pilot (`pipelines/backup_pilot/README.md`) | [pipelines/pipeline_h](../pipelines/pipeline_h/README.md) | 02 + `eval/h_v2_native_candidate.py`, `eval/finalize_h_v2_native_candidate.py` |
 | 범위 | 5제품(SB17·ABP654·CTP43·BMAB1200·BAT2206) · EMA/FDA/HC · 92문서 | 동일 92문서 | 동일 92문서 |
 | 페이지 | 4,160 | PDF 4,102 + HTML DOM 미리보기 99 | 02와 동일 |
 | source unit | 46,292 | 68,092 | 68,092 (원문 단위 70,264개 중 2개 변경) |

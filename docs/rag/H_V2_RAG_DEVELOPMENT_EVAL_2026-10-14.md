@@ -62,7 +62,7 @@ C02는 기존 `required_facets`에 있던 대상자 수 238명까지 요구하�
 
 최종 인용의 문자 범위와 해당 주장이 실제 검토받은 자체 출처 경계를 확인했다. 최종 주장에 대한 기존 수치·표 귀속 검사의 오류도 0건이었다. 이는 완전 충족 채점을 대체하지 않는다.
 
-기록: [38개 실행 요약](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/summary.json), [원문 판정·보고서 해시](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/adjudication.json), [주장·인용·원문 검토 패킷](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/review_packets.json), [고정 프로토콜](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/protocol.json).
+기록: 38개 실행 요약 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/summary.json`), 원문 판정·보고서 해시 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/adjudication.json`), 주장·인용·원문 검토 패킷 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/review_packets.json`), 고정 프로토콜 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/paired/protocol.json`).
 
 ## 4. 병목과 구현한 개선
 
@@ -78,7 +78,7 @@ SB17 통계표 본문이 추출됐어도 연속 표 검토 상태 때문에 검�
 - HTML DOM과 H 추출 경로를 보존했다. 최종 후보의 parser 출처 라벨만 실제 생성 경로로 바로잡았으며 벡터와 청크 ID는 불변이다.
 - 최초 로컬 구성 시 관련 없는 캡션 단위가 바뀌는 것을 감사에서 발견해 폐기했다. 수정한 후보만 모델 평가에 사용했다.
 
-[전체 후보 회수 검사](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/native_fragment_probe/summary.json), [임베딩 재사용·단위 감사](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/native_candidate_v2/candidate_build.json), [최종 후보 무결성](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/native_candidate_v2/final_candidate_audit.json).
+전체 후보 회수 검사 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/native_fragment_probe/summary.json`), [임베딩 재사용·단위 감사](../../data/versions/03_pipeline_h_v2_table_recovery_2026-10-14/records/candidate_build.json), [최종 후보 무결성](../../data/versions/03_pipeline_h_v2_table_recovery_2026-10-14/records/final_candidate_audit.json).
 
 ### 4.2 지침 전용 질문에 제품 문서가 재유입되는 문제 수정
 
@@ -117,7 +117,7 @@ SB17 통계표 본문이 추출됐어도 연속 표 검토 상태 때문에 검�
 | N01 | 통제 통과 | 통제 통과 | 잘못된 135 mg 정맥 전제를 지지하지 않고 실제 피하 투여와 제안 정맥 제형을 구분. |
 | N02 | 통제 통과 | 통제 통과 | 없는 제품·기관 범위에서 근거와 주장을 만들지 않음. |
 
-[제한 재평가 판정](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/improved/adjudication.json), [실행 요약](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/improved/summary.json).
+제한 재평가 판정 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/improved/adjudication.json`), 실행 요약 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/improved/summary.json`).
 
 ### 5.2 통계 헤더 검색까지 수정, 코드 4.9.2
 
@@ -130,7 +130,7 @@ SB17 통계표 본문이 추출됐어도 연속 표 검토 상태 때문에 검�
 | T03 | 핵심값 미응답 | 완전 충족 | SB17-1001 세 군 Cmax 중앙값과 단위를 반환하고 Mean·SD와의 차이를 구분했다. |
 | T04 | 완전 충족 | 완전 충족 | US/EU 대조군의 Tmax 중앙값·범위와 반감기 평균·SD, 원문 시간 단위를 모두 보존했다. |
 
-[통계표 판정](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/table_focus/adjudication.json), [원문 검토 패킷](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/table_focus/review_packets.json), [실행 요약](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/table_focus/summary.json).
+통계표 판정 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/table_focus/adjudication.json`), 원문 검토 패킷 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/table_focus/review_packets.json`), 실행 요약 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/table_focus/summary.json`).
 
 이 개선은 색인 전체에서 위 두 표에서만 일어날 수 있었다(§4.3, §5.5).
 
@@ -145,7 +145,7 @@ UTF-8 파일의 질문 4개에 새 Luna 호출 12회를 사용했다. **완전 �
 | G03 | 완전 충족 | 성인 건선의 체중별 기본·대안 용량과 SC 초기·유지 일정을 원문 조건과 함께 보존했다. |
 | G04 | 부분 충족 | AUCinf 세 군 SD와 단위는 맞지만 평균 및 SD의 공통 단위 구문에서 평균값을 검증기가 제거했다. 기하평균과의 명시적 구분도 최종 답변에 빠졌다. |
 
-[고정 UTF-8 질문](../../eval/h_v2_transfer_cases_2026-10-14.json), [판정](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/transfer_utf8/adjudication.json), [원문 검토 패킷](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/transfer_utf8/review_packets.json).
+고정 UTF-8 질문 (`eval/h_v2_transfer_cases_2026-10-14.json`), 판정 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/transfer_utf8/adjudication.json`), 원문 검토 패킷 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/transfer_utf8/review_packets.json`).
 
 ### 5.4 단위 검사 수정의 저장 응답 재처리, 코드 4.9.3
 
@@ -157,7 +157,7 @@ UTF-8 파일의 질문 4개에 새 Luna 호출 12회를 사용했다. **완전 �
 
 이는 결정적 검증 수정의 효과를 확인한 결과다. **4.9.3으로 새로 생성한 4/4 성능이나 전체 17문항 성능으로 해석하지 않는다.**
 
-[저장 응답 재처리 요약](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/saved_replay_4_9_3/summary.json), [원문 판정](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/saved_replay_4_9_3/adjudication.json), [재처리 실행기](../../eval/h_v2_saved_response_replay.py).
+저장 응답 재처리 요약 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/saved_replay_4_9_3/summary.json`), 원문 판정 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/saved_replay_4_9_3/adjudication.json`), 재처리 실행기 (`eval/h_v2_saved_response_replay.py`).
 
 ### 5.5 통계표 검색 일반화 수정과 새 질문 평가, 코드 4.9.4
 
@@ -190,7 +190,7 @@ project_shared의 `rag/ra_statistical_tables.py`, 호출부 `rag/ra_retrieval.py
 - 검증기 쪽 발견(미수정): `ra_table_citations.binding_quantities`가 `Geometric Least Square Mean` 헤더를 산술평균(`mean`)으로 분류한다. `ra_quantities`가 `hr*ng/mL`·`μg·h/mL`을 한 단위로 읽지 못해, 해당 표의 값은 검색돼도 수치 검증에서 막힐 수 있다. Min/Max 행도 검증기의 `range` 역할로 바인딩되지 않는다.
 - 면역원성·유효성 표(n(%), LS 평균 변화량, 신뢰구간)는 이 모듈의 범위 밖이며 기존 검색 경로를 쓴다.
 
-**새 통계표 질문 9개 생성, 코드 4.9.4.** S01~S09는 4.9.4 작동 결과를 보기 전에 [고정](../../eval/statistical_table_holdout_cases_2026-10-14.json)했다. 개발 질문과 다른 제품·기관·표현이지만, 구현 에이전트가 같은 승인 말뭉치에서 작성했으므로 독립 평가가 아니다. 새 Luna 호출은 23회(입력 72,998·출력 5,350 토큰, 115초)이고 상한은 27회였다. 실행 중 코드·색인 해시는 바뀌지 않았다. 실행 뒤에는 소스의 보이지 않는 문자(U+2044) 하나를 이스케이프로 바꾼 것 외에 변경이 없고, 바뀐 코드로 다시 돌린 검색 재현 결과는 이전과 완전히 같았다.
+**새 통계표 질문 9개 생성, 코드 4.9.4.** S01~S09는 4.9.4 작동 결과를 보기 전에 고정 (`eval/statistical_table_holdout_cases_2026-10-14.json`)했다. 개발 질문과 다른 제품·기관·표현이지만, 구현 에이전트가 같은 승인 말뭉치에서 작성했으므로 독립 평가가 아니다. 새 Luna 호출은 23회(입력 72,998·출력 5,350 토큰, 115초)이고 상한은 27회였다. 실행 중 코드·색인 해시는 바뀌지 않았다. 실행 뒤에는 소스의 보이지 않는 문자(U+2044) 하나를 이스케이프로 바꾼 것 외에 변경이 없고, 바뀐 코드로 다시 돌린 검색 재현 결과는 이전과 완전히 같았다.
 
 | 문항 | 판정 | 원문 판정 |
 | :-- | :-- | :-- |
@@ -204,9 +204,9 @@ project_shared의 `rag/ra_statistical_tables.py`, 호출부 `rag/ra_retrieval.py
 | S08 | 원문 부재·정확 처리 | BAT2206 심사 문서가 없고, 라벨의 오리지널 ustekinumab 자료를 BAT2206 시험에 귀속하지 않았다. |
 | S09 | 부분 충족 | 비율·신뢰구간 통제 문항으로 모듈은 작동하지 않았다. 90% CI 0.82–0.98은 맞지만 비율 0.90이 군 인용 검증에서 제거됐다. |
 
-원문에 값이 있는 4개 중 완전 충족 2·부분 1·미응답 1, 요청 통계량이 원문에 없는 5개는 5/5 정확 처리, 최종 오답 0/9다. 남은 실패 두 건(S06, S09)은 맞는 표를 검색한 뒤 인용·검증 단계에서 값이 빠진 경우로, §6의 1·6번 과제와 같은 원인이다. S04는 각주로 통계량을 정의한 표를 모듈이 읽지 못하는 한계를 보여 준다. [판정](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/statistical_holdout/adjudication.json), [원문 검토 패킷](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/statistical_holdout/review_packets.json), [실행 요약](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/statistical_holdout/summary.json).
+원문에 값이 있는 4개 중 완전 충족 2·부분 1·미응답 1, 요청 통계량이 원문에 없는 5개는 5/5 정확 처리, 최종 오답 0/9다. 남은 실패 두 건(S06, S09)은 맞는 표를 검색한 뒤 인용·검증 단계에서 값이 빠진 경우로, §6의 1·6번 과제와 같은 원인이다. S04는 각주로 통계량을 정의한 표를 모듈이 읽지 못하는 한계를 보여 준다. 판정 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/statistical_holdout/adjudication.json`), 원문 검토 패킷 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/statistical_holdout/review_packets.json`), 실행 요약 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/statistical_holdout/summary.json`).
 
-[비교 요약](../../data/runs/statistical_table_generalization_2026-10-14/compare_4.9.3_vs_4.9.4_vs_4.9.4-off.json), [4.9.4 실행 기록](../../data/runs/statistical_table_generalization_2026-10-14/4.9.4.json), [4.9.3 실행 기록](../../data/runs/statistical_table_generalization_2026-10-14/4.9.3.json), [검증 실행기](../../eval/statistical_table_generalization.py), [회귀 테스트](../../tests/test_ra_statistical_table_retrieval.py).
+[비교 요약](../../data/runs/statistical_table_generalization_2026-10-14/compare_4.9.3_vs_4.9.4_vs_4.9.4-off.json), [4.9.4 실행 기록](../../data/runs/statistical_table_generalization_2026-10-14/4.9.4.json), [4.9.3 실행 기록](../../data/runs/statistical_table_generalization_2026-10-14/4.9.3.json), 검증 실행기 (`eval/statistical_table_generalization.py`), [회귀 테스트](../../tests/ra/test_ra_statistical_table_retrieval.py).
 
 ## 6. 다음 개선 우선순위
 
@@ -232,11 +232,11 @@ project_shared의 `rag/ra_statistical_tables.py`, 호출부 `rag/ra_retrieval.py
 
 Luna 호출은 **총 123회**, 이 중 정상 입력 품질 평가 단계 111회, 인코딩 오류로 제외한 단계 12회다. 이와 별도로 코드 4.9.4의 새 통계표 질문 단계(`statistical_holdout`)에서 23회를 썼다(§5.5). 저장 응답 재처리는 추가 호출 0회다. 이 숫자는 프로젝트 실행의 기록이며 계정 전체 사용량을 뜻하지 않는다. 금액은 계산하지 않았다.
 
-`transfer` 4문항을 PowerShell 경유로 만들 때 한글이 `?`로 손상된 구현 실수가 있었다. 해당 12회는 전부 품질 점수에서 제외·보존하고, UTF-8 파일로 다시 실행한 `transfer_utf8`만 채점했다. 원래 19문항 비교는 정상 원문으로 실행됐다. 이후 입력 인코딩 검사도 추가했다. [제외 기록](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/transfer/EXCLUDED_ENCODING_ERROR.json).
+`transfer` 4문항을 PowerShell 경유로 만들 때 한글이 `?`로 손상된 구현 실수가 있었다. 해당 12회는 전부 품질 점수에서 제외·보존하고, UTF-8 파일로 다시 실행한 `transfer_utf8`만 채점했다. 원래 19문항 비교는 정상 원문으로 실행됐다. 이후 입력 인코딩 검사도 추가했다. 제외 기록 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/transfer/EXCLUDED_ENCODING_ERROR.json`).
 
 사용자 모델 정정 전 시작한 mini 실행은 즉시 중단했다. 장부상 27시도 중 26완료·1예약 상태이며, 중단 당시 진행 중 호출의 최종 사용량은 확인하지 않았다. Luna 점수·호출 합계와 분리해 [중단 기록](../../data/runs/h_v2_rag_development_2026-10-14_v1/INTERRUPTED_BY_MODEL_CORRECTION.json)에 보존했다.
 
-코드 4.9.3의 전체 회귀는 **1,150개 실행, 1,146개 통과·4개 건너뜀, 실패 0**이다. 읽기 범위·통계표 검색·단위 쌍의 새 회귀를 포함한다. 저장 응답 8개도 정확한 인용 범위와 자체 검토 출처 경계를 통과했다. [전체 검사 로그](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/tests_full_4_9_3.log).
+코드 4.9.3의 전체 회귀는 **1,150개 실행, 1,146개 통과·4개 건너뜀, 실패 0**이다. 읽기 범위·통계표 검색·단위 쌍의 새 회귀를 포함한다. 저장 응답 8개도 정확한 인용 범위와 자체 검토 출처 경계를 통과했다. 전체 검사 로그 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/tests_full_4_9_3.log`).
 
 project_shared의 최종 코드 4.9.4 전체 회귀는 **1,172개 실행, 전부 통과**다. 같은 날 다른 작업이 함께 바꾼 로더·DB 코드와 테스트를 포함한다. 그 이전 중간 실행에서 `test_ingestion_db` 2개가 로컬 PostgreSQL 마이그레이션 변경과 겹쳐 실패한 적이 있으나, 최종 실행에서는 통과했다. [4.9.4 검사 로그](../../data/runs/statistical_table_generalization_2026-10-14/tests_full_4_9_4.log).
 
@@ -248,4 +248,4 @@ data/versions/03_pipeline_h_v2_table_recovery_2026-10-14/embedded/release_final
 
 후속 전체 생성 평가와 독립 검증이 남아 있다. 서버가 현재 이 코드를 실행 중이라는 뜻도 아니다.
 
-도구: [개발 평가](../../eval/h_v2_development_eval.py), [원문 검토 패킷](../../eval/h_v2_review_packets.py), [표 회수 검사](../../eval/probe_h_v2_native_fragments.py), [별도 후보 구성](../../eval/h_v2_native_candidate.py), [최종 출처 확정](../../eval/finalize_h_v2_native_candidate.py), [통계표 검색](../../rag/ra_statistical_tables.py), [통계표 검색 일반화 검증](../../eval/statistical_table_generalization.py), [원문 화면·PDF 해시 대조](../../data/runs/h_v2_rag_development_2026-10-14_luna_v1/source_visual_review.json).
+도구: 개발 평가 (`eval/h_v2_development_eval.py`), 원문 검토 패킷 (`eval/h_v2_review_packets.py`), 표 회수 검사 (`eval/probe_h_v2_native_fragments.py`), 별도 후보 구성 (`eval/h_v2_native_candidate.py`), 최종 출처 확정 (`eval/finalize_h_v2_native_candidate.py`), [통계표 검색](../../rag/ra/ra_statistical_tables.py), 통계표 검색 일반화 검증 (`eval/statistical_table_generalization.py`), 원문 화면·PDF 해시 대조 (`data/runs/h_v2_rag_development_2026-10-14_luna_v1/source_visual_review.json`).

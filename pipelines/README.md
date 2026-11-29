@@ -6,7 +6,7 @@
 | 폴더 | 역할 | 상태 | 만든 데이터 |
 | :-- | :-- | :-- | :-- |
 | [`pipeline_h/`](pipeline_h/README.md) | **표준(Main) 전처리 파이프라인** | 2026-10-14 확정([최종 선정](../docs/preprocessing/FINAL_PREPROCESSING_DECISION_2026-10-14.md)), 92문서 v2 완료 | `data/versions/02_pipeline_h_2026-10-14/` |
-| [`backup_pilot/`](backup_pilot/README.md) | 파일럿 기준 파이프라인 (백업·참조용) | 동결. 수정·실행 대상 아님 | `data/versions/01_pilot_baseline_2026-10-10/` (현재 RA 서비스 색인) |
+| `backup_pilot/` (`pipelines/backup_pilot/README.md`) | 파일럿 기준 파이프라인 (백업·참조용) | 동결. 수정·실행 대상 아님 | `data/versions/01_pilot_baseline_2026-10-10/` (현재 RA 서비스 색인) |
 
 ## 코드가 어떻게 나뉘어 있나
 

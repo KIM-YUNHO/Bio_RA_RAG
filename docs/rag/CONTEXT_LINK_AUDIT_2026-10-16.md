@@ -28,7 +28,7 @@
 
 출처 문자열과 위치가 정확해도 시험·표의 의미적 귀속은 틀릴 수 있다. 위의 0건은 의미 정확도 인증이 아니다. 또한 검사기는 등록된 시험 ID를 이용하므로 ID가 없는 문맥의 잘못된 귀속까지 모두 검출한 것은 아니다.
 
-근거: [집계](../../data/runs/context_link_audit_2026-10-16/summary.json), [표 캡션/제목 충돌 목록](../../data/runs/context_link_audit_2026-10-16/caption_study_review_candidates.json), [참조 연결 검토 후보](../../data/runs/context_link_audit_2026-10-16/study_scope_review_candidates.json).
+근거: 집계 (`data/runs/context_link_audit_2026-10-16/summary.json`), 표 캡션/제목 충돌 목록 (`data/runs/context_link_audit_2026-10-16/caption_study_review_candidates.json`), 참조 연결 검토 후보 (`data/runs/context_link_audit_2026-10-16/study_scope_review_candidates.json`).
 
 ## 확인된 문제 1: 원문의 잘못된 표 번호가 다른 시험의 표를 끌어온다
 
@@ -54,7 +54,7 @@
 
 `psoriasis_ref_table47` 재현에서 101페이지 Table 47이 `linked_visual_candidate`로 들어왔다. 104페이지에는 PASI 개선을 다룬 Table 50이 있지만, 원문 참조 번호를 임의로 교정하지는 않았다.
 
-관련 코드: [번호 기반 연결](../../preprocess/visual_context.py), [연결된 시각 청크 복원](../../rag/budgeted_evidence.py), [문맥 조립 순서](../../rag/ra_retrieval.py).
+관련 코드: [번호 기반 연결](../../preprocess/visual/visual_context.py), [연결된 시각 청크 복원](../../rag/evidence/budgeted_evidence.py), [문맥 조립 순서](../../rag/ra/ra_retrieval.py).
 
 ## 확인된 문제 2: 새로운 시험 제목을 놓쳐 이전 시험을 계속 상속한다
 
@@ -68,7 +68,7 @@ EMA 보고서 83페이지에는 `Single dose PK study 20190230` 제목이 있다
 
 본문→표 충돌 후보 3개 중 Table 49 참조 자체는 20190232의 표를 가리키는 것으로 보인다. 이 후보는 독립적인 잘못된 표 번호 사례가 아니라 상속된 제목이 틀려 발생한 경고로 구분한다.
 
-관련 코드: [시험 제목 인식·분할](../../rag/document_structure.py), [원문 제목 패킷](../../rag/ra_retrieval.py), [시험별 문맥 확장](../../rag/ra_parent_context.py).
+관련 코드: [시험 제목 인식·분할](../../rag/index/document_structure.py), [원문 제목 패킷](../../rag/ra/ra_retrieval.py), [시험별 문맥 확장](../../rag/ra/ra_parent_context.py).
 
 ## 정상 작동한 부분: 필요한 원문 조건과 표 내부 문맥은 공급할 수 있다
 
@@ -86,7 +86,7 @@ EMA 보고서 83페이지에는 `Single dose PK study 20190230` 제목이 있다
 
 따라서 이 두 건은 필요한 근거가 검색·공급되지 않은 사례가 아니다. 선택 인용/수치·단위 검증 단계의 별도 조사 대상이다. 이번 점검에서는 검증 규칙을 완화하거나 원문 값을 교정하지 않았고, 단위·범위 표기 처리의 정확한 수정 지점까지 확정하지 않았다.
 
-근거: [저장 근거 추적](../../data/runs/context_link_audit_2026-10-16/saved_evidence_trace.json), [선정 기준 인용 재검사](../../data/runs/context_link_audit_2026-10-16/eligibility_citation_recheck.json).
+근거: 저장 근거 추적 (`data/runs/context_link_audit_2026-10-16/saved_evidence_trace.json`), 선정 기준 인용 재검사 (`data/runs/context_link_audit_2026-10-16/eligibility_citation_recheck.json`).
 
 ## 개선 우선순위
 
@@ -105,9 +105,9 @@ EMA 보고서 83페이지에는 `Single dose PK study 20190230` 제목이 있다
 - 전체 구조 검사 및 충돌 후보 출력: [감사 스크립트](../../eval/audit_context_links_2026_10_16.py).
 - 고정 청크 4건 문맥 구성·2건 조건 검증 거절·원문 PDF 해시·재현 단언: [문맥 재현 스크립트](../../eval/replay_context_supply_2026_10_16.py).
 - 기존 관련 검사: `test_ra_pipeline_updates`, `test_visual_context`, `test_closed_table_chunks`, `test_native_table_fragments` **42개 통과**. 테스트 경로를 `sys.path`에 추가해 `unittest`로 실행했다. 기존 테스트 통과가 이번 발견을 부정하는 것은 아니다.
-- [재현 결과](../../data/runs/context_link_audit_2026-10-16/controlled_context_replays.json), [검증 결과](../../data/runs/context_link_audit_2026-10-16/verification.json), [원문·코드 해시 및 방법](../../data/runs/context_link_audit_2026-10-16/provenance.json).
+- 재현 결과 (`data/runs/context_link_audit_2026-10-16/controlled_context_replays.json`), 검증 결과 (`data/runs/context_link_audit_2026-10-16/verification.json`), 원문·코드 해시 및 방법 (`data/runs/context_link_audit_2026-10-16/provenance.json`).
 
-원문은 [EMA Wezenla 평가보고서 로컬 사본](../../data/raw/123ca94880a07a1e9affd6f894d7c6dd95ac38714657ed338683b8ed2016e03c.pdf)이다. [45페이지 렌더](../../data/runs/context_link_audit_2026-10-16/abp654_ema_page_45.png), [84페이지 렌더](../../data/runs/context_link_audit_2026-10-16/abp654_ema_page_84.png), [103페이지 렌더](../../data/runs/context_link_audit_2026-10-16/abp654_ema_page_103.png)에 확인 지점이 보인다.
+원문은 EMA Wezenla 평가보고서 로컬 사본 (`data/raw/123ca94880a07a1e9affd6f894d7c6dd95ac38714657ed338683b8ed2016e03c.pdf`)이다. 45페이지 렌더 (`data/runs/context_link_audit_2026-10-16/abp654_ema_page_45.png`), 84페이지 렌더 (`data/runs/context_link_audit_2026-10-16/abp654_ema_page_84.png`), 103페이지 렌더 (`data/runs/context_link_audit_2026-10-16/abp654_ema_page_103.png`)에 확인 지점이 보인다.
 
 ## 해석의 한계
 

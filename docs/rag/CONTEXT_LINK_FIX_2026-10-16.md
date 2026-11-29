@@ -53,7 +53,7 @@ Table 47 연결을 차단했다고 올바른 Table 50을 자동으로 추측해 
 
 후자의 두 선정 기준 주장이 현재 전체 답변에서도 최종 유지된다고 주장하지 않는다. 저장된 주장과 선택 인용을 **수치 검증기로 재검사**한 결과다. 생성·의미 검토를 새로 호출하지 않았다.
 
-근거: [수정 후 검증](../../data/runs/context_link_fix_2026-10-16/verification.json), [전체 재현 패킷](../../data/runs/context_link_fix_2026-10-16/controlled_context_replays.json), [선정 기준 재검사](../../data/runs/context_link_fix_2026-10-16/eligibility_citation_recheck.json), [출처·코드 해시](../../data/runs/context_link_fix_2026-10-16/provenance.json).
+근거: 수정 후 검증 (`data/runs/context_link_fix_2026-10-16/verification.json`), 전체 재현 패킷 (`data/runs/context_link_fix_2026-10-16/controlled_context_replays.json`), 선정 기준 재검사 (`data/runs/context_link_fix_2026-10-16/eligibility_citation_recheck.json`), 출처·코드 해시 (`data/runs/context_link_fix_2026-10-16/provenance.json`).
 
 ## 검증
 

@@ -14,7 +14,7 @@
 | 공식 원문 | [EMA PDF](https://www.ema.europa.eu/en/documents/assessment-report/pyzchiva-epar-public-assessment-report_en.pdf) |
 | 프로젝트 문서 ID | `EMA:63563` |
 | 버전/파일 SHA-256 | `fea275487bb971962201b77aec3d2e12cee7d545be026b378f1980fa272f6e76` |
-| 보관 원본 | [원본 PDF](../../../data/raw/fea275487bb971962201b77aec3d2e12cee7d545be026b378f1980fa272f6e76.pdf) |
+| 보관 원본 | 원본 PDF (`data/raw/fea275487bb971962201b77aec3d2e12cee7d545be026b378f1980fa272f6e76.pdf`) |
 | 기존 페이지 추출 | `data/parsed/EMA_63563.pages.jsonl` |
 | 전체 페이지·인용 기준 | 168쪽; 아래 PDF 페이지는 인쇄 페이지와 일치 |
 

@@ -77,7 +77,7 @@ gate 비교는 동일한 저장 후보를 사용해 선택 효과를 분리한�
 
 ### 3.1 기존 결과에서 실제 순위를 다시 집계
 
-[원결과](../../data/runs/retrieval_gold_2026-10-16/model40_bge.json)의 weak 제외235묶음을 그대로 사용했다. 아래는 새 실행이 아닌 저장 rank의 집계다. [집계 JSON](RANK_DIAGNOSTICS_2026-10-19.json).
+원결과 (`data/runs/retrieval_gold_2026-10-16/model40_bge.json`)의 weak 제외235묶음을 그대로 사용했다. 아래는 새 실행이 아닌 저장 rank의 집계다. [집계 JSON](RANK_DIAGNOSTICS_2026-10-19.json).
 
 | 정답 묶음의 최선 순위 | 리랭커 없음 | 현재 방식 fquery_unit+RRF |
 |---|---:|---:|

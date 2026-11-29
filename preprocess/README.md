@@ -4,9 +4,9 @@
 >
 > 2026-10-22 정리: 공용 파일 도구를 `files.py`(`read_jsonl`·`save_rows`·`write_json`·캐시·실행 잠금 `exclusive`)와 `outputs.py`(`save_outputs`)로 분리하고, 원본 검사 `assert_sources`는 `ingest.py`로 옮겼다. 파일럿 워크플로와 인벤토리 단계(`workflow`·`inventory`·`detect`·`figure_ocr`)는 쓰는 곳이 없어 삭제했다. 아래 `python -m preprocess …` 명령은 모두 당시 기록이다. 이어서 모듈을 하위 폴더로 옮겼다: `extraction/`(엔진·단계), `source/`(PDF 텍스트 레이어·HTML), `ocr/`(Paddle·Qwen), `tables/`, `visual/`. 바로 아래에는 `ingest`·`files`·`outputs`·`hybrid_config`·`schema`. 아래 기록의 `preprocess/<모듈>.py` 경로는 당시 위치다.
 
-현재 처리/개발 기준(2026-10-09)은 [운영 원칙](../docs/PIPELINE_PRINCIPLES.md)이다. 검증된 native → 일반 PaddleOCR → 표 구조 복구 → 남은 복잡 영역 Qwen 순서로 처리한다. 여러 탐지 영역이나 낮은 문자 신뢰도만으로 VLM에 넘기지 않는다. 승인된 범위는 EMA/FDA/HC 5상품·92문서이며 보류 9문서는 제외한다. [최신 원문 검토](../docs/preprocessing/CASCADE_AND_RAG_SOURCE_REVIEW_2026-10-09.md)의 199개 큐는 재분류할 이전 후보이며 일괄 실행 대상이 아니다. 아래 날짜별 실행과 `table-grid-2`는 당시 구현 이력이고, 새 계약 적용 여부는 후속 기록으로 구분한다.
+현재 처리/개발 기준(2026-10-09)은 [운영 원칙](../docs/PIPELINE_PRINCIPLES.md)이다. 검증된 native → 일반 PaddleOCR → 표 구조 복구 → 남은 복잡 영역 Qwen 순서로 처리한다. 여러 탐지 영역이나 낮은 문자 신뢰도만으로 VLM에 넘기지 않는다. 승인된 범위는 EMA/FDA/HC 5상품·92문서이며 보류 9문서는 제외한다. 최신 원문 검토 (`docs/preprocessing/CASCADE_AND_RAG_SOURCE_REVIEW_2026-10-09.md`)의 199개 큐는 재분류할 이전 후보이며 일괄 실행 대상이 아니다. 아래 날짜별 실행과 `table-grid-2`는 당시 구현 이력이고, 새 계약 적용 여부는 후속 기록으로 구분한다.
 
-2026-10-08 파이프라인 검증 결과: [청킹·메타데이터·표 제목·RAG 비교](../docs/rag/PIPELINE_REVIEW_2026-10-08.md). 반복 머리말·쪽번호는 원본 추출에 보존하고 검색 청크에서 제외한다. 내용 없는 상위 제목은 하위 본문과 묶으며, 다른 절·시험이나 표·그림 경계를 넘어 합치지 않는다. 앞 페이지의 마지막 실질 내용이 표 캡션이고 다음 페이지 상단에 해당 표가 이어질 때 제목을 연결한다. 중간 본문·새 캡션·다른 열이 있으면 연결하지 않는다.
+2026-10-08 파이프라인 검증 결과: 청킹·메타데이터·표 제목·RAG 비교 (`docs/rag/PIPELINE_REVIEW_2026-10-08.md`). 반복 머리말·쪽번호는 원본 추출에 보존하고 검색 청크에서 제외한다. 내용 없는 상위 제목은 하위 본문과 묶으며, 다른 절·시험이나 표·그림 경계를 넘어 합치지 않는다. 앞 페이지의 마지막 실질 내용이 표 캡션이고 다음 페이지 상단에 해당 표가 이어질 때 제목을 연결한다. 중간 본문·새 캡션·다른 열이 있으면 연결하지 않는다.
 
 완료된 추출의 카탈로그 메타데이터를 갱신하려면 다음처럼 새 출력에 재구성한다. 문서 ID와 원본 SHA-256이 모두 일치해야 하며, 검색 정책·평가 분할은 기존 값을 유지한다. 명시된 유효한 문서 날짜와 최종 URL만 가져오고 다운로드 날짜를 문서 날짜로 사용하지 않는다.
 
@@ -15,21 +15,21 @@
 .\.venv\Scripts\python.exe -X utf8 -m preprocess chunk --run data/preprocessed/my_review --out data/rag/candidates/my_review
 ```
 
-현재 실행 진입점: [로컬 PDF 워크플로우](../docs/preprocessing/LOCAL_PDF_WORKFLOW.md). `python -m preprocess workflow --input <PDF/폴더> --out <출력> --no-qwen`으로 전체 페이지 기본 추출·청킹·후보 검색 인덱스·보고서를 먼저 만든다. Qwen/추가 라벨 OCR 보완은 별도 출력에 페이지 캐시를 제공해 실행한다. `--resume`으로 같은 코드·조건의 실행을 재개한다. 2026-10-08 실행 범위는 기존 5문서·523페이지 전체로 고정했다. 아래 개별 명령은 단계별 도구와 이전 구현 기록이다.
+현재 실행 진입점: 로컬 PDF 워크플로우 (`docs/preprocessing/LOCAL_PDF_WORKFLOW.md`). `python -m preprocess workflow --input <PDF/폴더> --out <출력> --no-qwen`으로 전체 페이지 기본 추출·청킹·후보 검색 인덱스·보고서를 먼저 만든다. Qwen/추가 라벨 OCR 보완은 별도 출력에 페이지 캐시를 제공해 실행한다. `--resume`으로 같은 코드·조건의 실행을 재개한다. 2026-10-08 실행 범위는 기존 5문서·523페이지 전체로 고정했다. 아래 개별 명령은 단계별 도구와 이전 구현 기록이다.
 
-최신 문맥 보완·재검증: [연결 누락·표 내부 각주·목차 처리](../docs/preprocessing/VISUAL_CONTEXT_REVALIDATION_2026-10-08.md). `visual-context-3`는 원문 기호·참조와 레이아웃 라벨 충돌을 제한적으로 보완하고, 원문 대조를 통과한 표 각주를 별도 링크로 기록하며, 점선 목차의 본문 참조 오탐을 제외한다. 완료 추출은 별도 빈 폴더에 `regroup`한 뒤 `chunk`하면 적용된다. 기존 버전 계약도 검증 가능하다. 국문 질의 영문화는 `rag/retrieval/search.py --rewrite-korean --local-only`로 선택할 수 있으며 형식·문자 보존 검사 실패 시 원질의를 사용한다. 실제 인덱스와 맞는 `--rag-dir`을 지정하며, 이는 모델의 의미 정확도나 미검토 후보 사용을 승인하는 옵션이 아니다.
+최신 문맥 보완·재검증: 연결 누락·표 내부 각주·목차 처리 (`docs/preprocessing/VISUAL_CONTEXT_REVALIDATION_2026-10-08.md`). `visual-context-3`는 원문 기호·참조와 레이아웃 라벨 충돌을 제한적으로 보완하고, 원문 대조를 통과한 표 각주를 별도 링크로 기록하며, 점선 목차의 본문 참조 오탐을 제외한다. 완료 추출은 별도 빈 폴더에 `regroup`한 뒤 `chunk`하면 적용된다. 기존 버전 계약도 검증 가능하다. 국문 질의 영문화는 `rag/retrieval/search.py --rewrite-korean --local-only`로 선택할 수 있으며 형식·문자 보존 검사 실패 시 원질의를 사용한다. 실제 인덱스와 맞는 `--rag-dir`을 지정하며, 이는 모델의 의미 정확도나 미검토 후보 사용을 승인하는 옵션이 아니다.
 
-데이터 추가·개정본 연결: [증분 데이터셋 파이프라인](../docs/preprocessing/DATASET_V2_PIPELINE_2026-10-08.md). `python -m preprocess.dataset`으로 카탈로그 기반 명세·추가분 조사·개발 모델 큐를 만들고 평가 보호 문서를 제외한다. 기존 77개와 추가 42개는 별도 버전의 인벤토리로 연결했다.
+데이터 추가·개정본 연결: 증분 데이터셋 파이프라인 (`docs/preprocessing/DATASET_V2_PIPELINE_2026-10-08.md`). `python -m preprocess.dataset`으로 카탈로그 기반 명세·추가분 조사·개발 모델 큐를 만들고 평가 보호 문서를 제외한다. 기존 77개와 추가 42개는 별도 버전의 인벤토리로 연결했다.
 
-최신 그림 규칙: [축·범례 라벨의 검색 연결](../docs/preprocessing/FIGURE_LABEL_RETRIEVAL_2026-10-08.md). `process`와 `enrich`는 문자 대조를 통과한 필드를 자동으로 검색용 표현에 포함한다. 누락 라벨은 `figure-labels --targeted --tight`로 로컬 Paddle OCR을 보충하고, 확인하지 못한 필드는 검토 상태로 남긴다.
+최신 그림 규칙: 축·범례 라벨의 검색 연결 (`docs/preprocessing/FIGURE_LABEL_RETRIEVAL_2026-10-08.md`). `process`와 `enrich`는 문자 대조를 통과한 필드를 자동으로 검색용 표현에 포함한다. 누락 라벨은 `figure-labels --targeted --tight`로 로컬 Paddle OCR을 보충하고, 확인하지 못한 필드는 검토 상태로 남긴다.
 
-최신 표 문맥 규칙: [제목·각주·출처 복원](../docs/preprocessing/TABLE_CONTEXT_REPAIR_2026-10-08.md). 새 `process`에 자동 적용하며, 완료된 추출은 `regroup --run <기존 폴더> --out <빈 별도 폴더>`로 모델 호출 없이 보완할 수 있다.
+최신 표 문맥 규칙: 제목·각주·출처 복원 (`docs/preprocessing/TABLE_CONTEXT_REPAIR_2026-10-08.md`). 새 `process`에 자동 적용하며, 완료된 추출은 `regroup --run <기존 폴더> --out <빈 별도 폴더>`로 모델 호출 없이 보완할 수 있다.
 
-문서 안내: [전처리 파트](../docs/README.md#전처리). 현재 규칙은 [1번 표·그림 보완 결과](../docs/preprocessing/STEP1_VISUAL_RULES_2026-10-07.md), 그룹 구현과 이전 평가는 [대표 표·그림 평가](../docs/preprocessing/PREPROCESSING_QUALITY_REVIEW_2026-10-07.md), 설치와 최초 실행은 [Paddle + Qwen 구현 기록](../docs/preprocessing/PADDLE_QWEN_IMPLEMENTATION_2026-10-07.md)을 참조한다. [Docling 비교안](../docs/preprocessing/NON_PADDLE_COMPARISON_OPTIONS_2026-10-07.md)은 별도 평가 후보로 남긴다.
+문서 안내: [전처리 파트](../docs/README.md#전처리). 현재 규칙은 1번 표·그림 보완 결과 (`docs/preprocessing/STEP1_VISUAL_RULES_2026-10-07.md`), 그룹 구현과 이전 평가는 대표 표·그림 평가 (`docs/preprocessing/PREPROCESSING_QUALITY_REVIEW_2026-10-07.md`), 설치와 최초 실행은 Paddle + Qwen 구현 기록 (`docs/preprocessing/PADDLE_QWEN_IMPLEMENTATION_2026-10-07.md`)을 참조한다. Docling 비교안 (`docs/preprocessing/NON_PADDLE_COMPARISON_OPTIONS_2026-10-07.md`)은 별도 평가 후보로 남긴다.
 
-업로드별 진행 상태와 문서별 검토 보고서는 [2번 상태·결과 표시 구현](../docs/preprocessing/UPLOAD_STATUS_2026-10-07.md)을 참조한다. `process`와 `enrich`는 상태 JSON과 종료 보고서를 자동 저장한다.
+업로드별 진행 상태와 문서별 검토 보고서는 2번 상태·결과 표시 구현 (`docs/preprocessing/UPLOAD_STATUS_2026-10-07.md`)을 참조한다. `process`와 `enrich`는 상태 JSON과 종료 보고서를 자동 저장한다.
 
-허용된 표현의 [기존 청커 연결](../docs/rag/PREPROCESSED_CHUNK_INTEGRATION_2026-10-07.md)은 `chunk --run <전처리 폴더> --out <후보 폴더>`로 실행한다. BGE-M3 토크나이저를 로컬에서 사용하며 별도 OCR/VLM 호출은 없다.
+허용된 표현의 기존 청커 연결 (`docs/rag/PREPROCESSED_CHUNK_INTEGRATION_2026-10-07.md`)은 `chunk --run <전처리 폴더> --out <후보 폴더>`로 실행한다. BGE-M3 토크나이저를 로컬에서 사용하며 별도 OCR/VLM 호출은 없다.
 
 `process`는 임의의 PDF 업로드를 추출하고, `inventory`는 PDF/HTML의 후보 영역을 조사한다. 두 명령의 출력과 상태는 별도다.
 
@@ -78,7 +78,7 @@
 
 같은 명령을 같은 출력 폴더에서 재실행하면 원본·모델 파일·라이브러리·설정·페이지 이미지 해시가 맞는 Paddle 결과를 재사용한다. Qwen 캐시는 모델 digest·프롬프트·입력 이미지·문맥·설정에 묶인다. 실패한 추론과 잘리거나 스키마가 잘못된 Qwen 응답은 재시도한다. 호출 한도에 도달하면 `pending_budget`으로 남기며 `enrich`로 이어갈 수 있다. 출력 폴더 하나는 한 작업만 사용하고, 동시 업로드는 서로 다른 폴더에 저장한다.
 
-Qwen 프롬프트·응답 스키마·계약 해시는 그림과 표 작업별로 버전 관리한다. 그림 프롬프트만 변경하면 표 계약 해시는 유지된다. 2026-10-09 코드의 계약은 그림 `qwen-figure-6` / `figure-panels-1`, 표 `qwen-table-7` / `table-grid-3-spans`다. 새 표는 행/열 위치와 병합 span을 보존하며 원본 구조가 확인되지 않은 병합 후보는 검토 상태로 둔다. 새 작업의 `visual-region-input-2`는 구성 영역·일반 OCR sidecar·선택 표현·문맥·응답 계약을 해시에 포함한다. 이전 `table-grid-2` 응답과 199개 큐를 새 실행에 그대로 사용하지 않는다. [적용 상태](../docs/preprocessing/PRINCIPLES_IMPLEMENTATION_2026-10-09.md)에서 남은 작업을 확인한다.
+Qwen 프롬프트·응답 스키마·계약 해시는 그림과 표 작업별로 버전 관리한다. 그림 프롬프트만 변경하면 표 계약 해시는 유지된다. 2026-10-09 코드의 계약은 그림 `qwen-figure-6` / `figure-panels-1`, 표 `qwen-table-7` / `table-grid-3-spans`다. 새 표는 행/열 위치와 병합 span을 보존하며 원본 구조가 확인되지 않은 병합 후보는 검토 상태로 둔다. 새 작업의 `visual-region-input-2`는 구성 영역·일반 OCR sidecar·선택 표현·문맥·응답 계약을 해시에 포함한다. 이전 `table-grid-2` 응답과 199개 큐를 새 실행에 그대로 사용하지 않는다. 적용 상태 (`docs/preprocessing/PRINCIPLES_IMPLEMENTATION_2026-10-09.md`)에서 남은 작업을 확인한다.
 
 Paddle 작업 프로세스를 종료한 뒤 Qwen을 실행해 GPU 메모리를 순차 사용한다. 기본 설정은 Paddle 시작 전에 지정된 Qwen 모델도 메모리에서 해제한다. 다른 서비스가 같은 Qwen 인스턴스를 공유한다면 `release_qwen_before_parser`를 조정한다.
 
@@ -197,12 +197,12 @@ PDF 좌표는 `pymupdf_unrotated_crop_points_top_left`이고 단위는 point다.
 
 `python -m preprocess.visual_trial prepare/run`은 보호 자료를 별도 고정 평가에만 실행하는 경로다. 원래 데이터셋을 개발 큐로 재배정하지 않는다. 소스·코드·모델과 원본 기준 사전 주석을 봉인해야 실행한다. 에이전트 주석은 전문가 정답으로 승인하지 않는다.
 
-실행 결과와 제한: [표·그림 검토·고정 평가·후보 검색](../docs/preprocessing/VISUAL_REVIEW_AND_TRIAL_2026-10-08.md).
+실행 결과와 제한: 표·그림 검토·고정 평가·후보 검색 (`docs/preprocessing/VISUAL_REVIEW_AND_TRIAL_2026-10-08.md`).
 # 제목·캡션·본문 참조 연결
 
 `visual-groups-6`은 일반 본문으로 분류된 긴 표 제목도 native 원문·표 첫 전체 폭 셀의 제목·가까운 위치가 일치하는 유일 후보이면 복구한다. 인접 페이지의 2열 표는 빈 왼쪽 셀과 미완료 괄호의 양쪽 경계 원문이 확인될 때 연속 조각 후보로 연결한다. 레이아웃 라벨·표 HTML·빈 셀은 유지한다. 이 후보의 본체는 검토 대기이며, 제목 텍스트가 검색돼도 실제 검색 가능한 표 청크가 없으면 역링크로 본체를 복원하지 않는다.
 
-새 업로드의 기본 그룹화에 적용되며, 완료된 추출은 `python -m preprocess regroup --run <완료된 추출> --out <새 폴더>`로 추가 OCR/VLM 없이 갱신한다. [실제 RMP 보완·153페이지 개발 재검증](../docs/preprocessing/VISUAL_CONTEXT_RMP_REVALIDATION_2026-10-08.md)에 조건·한계·결과 경로를 기록했다. 독립 평가와 전문가 판정은 별도로 남아 있다.
+새 업로드의 기본 그룹화에 적용되며, 완료된 추출은 `python -m preprocess regroup --run <완료된 추출> --out <새 폴더>`로 추가 OCR/VLM 없이 갱신한다. 실제 RMP 보완·153페이지 개발 재검증 (`docs/preprocessing/VISUAL_CONTEXT_RMP_REVALIDATION_2026-10-08.md`)에 조건·한계·결과 경로를 기록했다. 독립 평가와 전문가 판정은 별도로 남아 있다.
 
 새 `process` 결과에는 `visual_context_units.jsonl`, `visual_context_links.jsonl`,
 `visual_context_targets.jsonl`와 해시 계약을 함께 저장한다. 완료된 이전 추출은
@@ -214,16 +214,16 @@ PDF 좌표는 `pymupdf_unrotated_crop_points_top_left`이고 단위는 point다.
 `rag/retrieval/search.py --visual-context`는 본문 참조에서 관련 시각 객체를 복원하며,
 기존 검색 제외·평가 정책을 양쪽에 적용한다. 추가 OCR/Qwen 라우팅은 유지한다.
 
-구현·범위·검증: [문맥 연결 개발 결과](../docs/preprocessing/VISUAL_CONTEXT_IMPLEMENTATION_2026-10-08.md).
+구현·범위·검증: 문맥 연결 개발 결과 (`docs/preprocessing/VISUAL_CONTEXT_IMPLEMENTATION_2026-10-08.md`).
 
 `visual-groups-5` / `visual-context-2`는 단독 번호 캡션, 왼쪽 여백 캡션,
 같은 행의 명시적 그림 참조, 설명 뒤 `(See Figure X)` 범위를 처리한다.
 여러 페이지에 걸친 그림은 자동으로 합치지 않으며, 미연결 캡션은
 `visual_context_summary.json`의 `orphan_caption_source_unit_ids`에 기록한다.
 이전 v1 연결 산출물은 당시 규칙으로 검증할 수 있다.
-검토·제한·최종 후보: [보류 17건 보완 결과](../docs/preprocessing/VISUAL_CONTEXT_HELD_REVIEW_2026-10-08.md).
+검토·제한·최종 후보: 보류 17건 보완 결과 (`docs/preprocessing/VISUAL_CONTEXT_HELD_REVIEW_2026-10-08.md`).
 
-고정 조건의 추가 평가: [5문서·30페이지 문맥 연결 및 영문·국문 검색](../docs/preprocessing/VISUAL_CONTEXT_GENERALIZATION_2026-10-08.md).
+고정 조건의 추가 평가: 5문서·30페이지 문맥 연결 및 영문·국문 검색 (`docs/preprocessing/VISUAL_CONTEXT_GENERALIZATION_2026-10-08.md`).
 본문 연결 22/23, 캡션 24/24이며 평가 후보는 118개다. `vision_footnote`로 잘못 분류된
 사용법 문장의 연결 누락, 표 내부 각주의 역할 미분리와 국문 검색 실패를 후속 개발 항목으로 기록했다.
 이번 결과에 맞춰 production 규칙을 변경하지 않았고, 활성 검색 인덱스는 유지한다.
