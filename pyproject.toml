@@ -1,15 +1,17 @@
 [project]
-name = "biosimilar-collection"
+name = "bio-ra-rag"
 version = "0.1.0"
-description = "Biosimilar regulatory evidence collection, OCR and RAG PoC"
+description = "Evidence-cited question answering over public regulatory documents for biosimilar development"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    # RAG PoC
+    # RAG: LLM clients, contracts, local embedding and reranking models
     "openai>=3.23",
     "pydantic>=2.13,<3",
     "torch>=2.14",
     "sentence-transformers>=6.1",
-    "qdrant-client>=1.19",
     # Collection, parsing and OCR: the pins of the original requirements.txt, which produced data/parsed and data/ocr
     "PyMuPDF==1.26.6",
     "pdfplumber==0.11.8",
