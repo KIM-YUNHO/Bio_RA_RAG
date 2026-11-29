@@ -1,0 +1,17 @@
+# CI test environment (.github/workflows/tests.yml, scripts/run_ci_tests.py).
+# pyproject.toml's dependencies at the uv.lock versions, without the GPU/OCR model stack (torch, sentence-transformers,
+# onnxruntime, rapidocr, rapid_table), plus two packages that stack brings in and some tests import directly:
+# OpenCV (installed via rapidocr; headless build here) and tokenizers (via transformers).
+openai==3.23.0
+pydantic==2.13.5
+PyMuPDF==1.26.6
+pdfplumber==0.11.8
+Pillow==12.3.0
+numpy==2.5.3
+fonttools==4.66.1
+tiktoken==0.14.0
+psycopg[binary]==3.3.6
+fastapi==0.143.3
+uvicorn==0.54.0
+opencv-python-headless==5.0.0.93
+tokenizers==0.23.2

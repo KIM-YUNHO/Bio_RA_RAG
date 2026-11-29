@@ -1,5 +1,8 @@
 # Bio RA RAG
 
+[![tests](https://github.com/KIM-YUNHO/Bio_RA_RAG/actions/workflows/tests.yml/badge.svg)](https://github.com/KIM-YUNHO/Bio_RA_RAG/actions/workflows/tests.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **Evidence-cited question answering over public regulatory documents for biosimilar development.**
 
 > 🇰🇷 Design notes, experiment logs and operating guides are written in Korean. See [Documentation (Korean)](#documentation-korean).
@@ -171,7 +174,7 @@ The candidate pool's Recall@40 is 0.821 for dense, 0.864 for BM25 and 0.889 for 
 | LLM | OpenAI API (`gpt-5.6-luna` for planning, generation and review; `gpt-4o-mini` for the ingestion agent), optional Ollama |
 | Data | PostgreSQL 17 + pgvector 0.8 (Docker), psycopg, Pydantic contracts |
 | Service | FastAPI, uvicorn, vanilla JavaScript |
-| Quality | about 1,100 `unittest` cases, golden-set retrieval evaluation, rubric-based end-to-end evaluation |
+| Quality | about 1,100 `unittest` cases (GitHub Actions), golden-set retrieval evaluation, rubric-based end-to-end evaluation |
 
 ## Repository layout
 
@@ -242,9 +245,18 @@ To add documents to an existing release, use `prepare_supplement` → `run --sup
 
 ### Tests
 
+The full suite, with the local model stack installed by `uv sync`:
+
 ```powershell
 uv run python -X utf8 -B -m unittest discover -s tests -t .
 uv run python -X utf8 -B -m unittest pipelines.pipeline_h.test_policy pipelines.pipeline_h.test_batch pipelines.pipeline_h.test_html_source
+```
+
+CI runs the same tests on Linux without the GPU model stack, local models or data. It installs [`configs/env/requirements-ci.txt`](configs/env/requirements-ci.txt) and skips the six tests listed in [`scripts/run_ci_tests.py`](scripts/run_ci_tests.py) (the local reranker, Ollama models, and guideline source files). The rest (about 1,070 tests) must pass:
+
+```bash
+pip install -r configs/env/requirements-ci.txt
+python -X utf8 -B scripts/run_ci_tests.py
 ```
 
 ## Limitations and next steps
@@ -279,8 +291,9 @@ This was a team project, built in October 2026. <!-- TODO: team size and members
 | [Query handling log](docs/RA_QUERY_HANDLING_LOG.md) | Experiment-by-experiment change log of retrieval and generation |
 | [Ingestion agent plan](docs/collection/INGESTION_AGENT_DB_PLAN_2026-10-14.md) | Agent design, database schema, implementation record |
 
-## Data and disclaimer
+## License and data
 
-- Source documents are public documents from EMA, FDA, Health Canada and ClinicalTrials.gov. Raw PDFs and built indexes are not part of this repository.
+- The code is released under the [MIT License](LICENSE).
+- Source documents are public documents from EMA, FDA, Health Canada and ClinicalTrials.gov, and remain subject to those organisations' terms. Raw PDFs and built indexes are not part of this repository.
 - The internal-document demo uses synthetic data and fictional company names.
 - This is a research prototype. It does not provide regulatory or medical advice.

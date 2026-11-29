@@ -14,7 +14,9 @@ import time
 from pathlib import Path
 
 import numpy as np
-import torch
+
+# torch is imported where a model runs, so search and the service can import this module (MODELS, load_chunks)
+# without the GPU stack, as the rest of rag/ already does.
 
 ROOT = Path(__file__).resolve().parents[2]
 RAG = ROOT / "data" / "rag"
@@ -57,6 +59,8 @@ def load_chunks(rag_dir=None):
 
 def last_token_pool(hidden, mask):
     # From the BMRetriever model card.
+    import torch
+
     hidden = hidden.masked_fill(~mask[..., None].bool(), 0.0)
     if mask[:, -1].sum() == mask.shape[0]:
         return hidden[:, -1]
@@ -66,6 +70,8 @@ def last_token_pool(hidden, mask):
 
 class Embedder:
     def __init__(self, key=DEFAULT_MODEL, device=None, local_only=False):
+        import torch
+
         self.key, self.cfg = key, MODELS[key]
         self.device = device or ("cuda" if torch.cuda.is_available() else "cpu")
         self.half = bool(self.cfg.get("half")) and self.device == "cuda"
@@ -94,6 +100,8 @@ class Embedder:
 
     def _forward(self, model, tok, inputs, max_len, pool):
         """inputs: list of str, or list of [title, text] pairs."""
+        import torch
+
         with torch.no_grad():
             if pool == "last_token":
                 enc = tok(inputs, max_length=max_len - 1, truncation=True, padding=False)
@@ -172,6 +180,8 @@ class Embedder:
 
 
 def main():
+    import torch
+
     p = argparse.ArgumentParser()
     p.add_argument("--model", default=DEFAULT_MODEL, choices=list(MODELS))
     p.add_argument("--rag-dir", type=Path, default=RAG, help="Chunk/index directory, including an isolated candidate build")
