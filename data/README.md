@@ -1,7 +1,7 @@
 # data — 원본·전처리·임베딩 데이터
 
 - 작성: 2026-10-14 13:46 KST
-- 최종 수정: 2026-11-29 04:10 KST (머리말의 원본 경로를 `%USERPROFILE%` 표기로. 03:50 6절 추가: 실험 산출물·실행 기록 764개 git 추적 해제. 이전: 10-14 14:59 수집 코드 경로를 `collection/`으로 표기)
+- 최종 수정: 2026-11-29 23:47 KST (7절 추가: 줄바꿈과 해시, 루트 `.gitattributes`. 04:10 머리말의 원본 경로를 `%USERPROFILE%` 표기로. 03:50 6절 추가: 실험 산출물·실행 기록 764개 git 추적 해제. 이전: 10-14 14:59 수집 코드 경로를 `collection/`으로 표기)
 
 원본 프로젝트(`%USERPROFILE%\Documents\biosimilar_collection`)에서 **바이트 그대로 복사**한 데이터다. 복사 후 sha256과 폴더별 파일 수·크기를 원본과 대조했다([이관 기록](../docs/project/SHARED_BASELINE_MIGRATION_2026-10-14.md)).
 
@@ -96,3 +96,25 @@ data/
 git restore --source=f47d797 --worktree -- data/runs data/versions/01_pilot_baseline_2026-10-10/records
 ```
 
+
+## 7. 줄바꿈과 해시 (2026-11-29)
+
+저장소에 기록된 SHA-256(지침 스냅숏 `manifest.json`, 실행 기록, 평가 identity 등)은 Windows 작업 폴더에서 계산했다. Windows의 git은 `core.autocrlf=true`로 텍스트를 CRLF로 꺼내지만 저장소에는 LF로 저장한다. 그래서 Linux·macOS에서 받은 파일은 해시가 달라 `GuidelineIndex`가 `Guideline snapshot changed`로 멈췄다.
+
+루트 `.gitattributes`가 다음 경로의 텍스트 파일을 모든 OS에서 CRLF로 꺼내게 한다. 파일 내용과 기록된 해시는 바꾸지 않았고, PDF·PNG 같은 바이너리는 그대로다(`text=auto`).
+
+- `data/**`, `configs/preprocess.quality.*.json`, `pipelines/pipeline_h/runs/**`, `pipelines/pipeline_h/vendor/compare_study_standalone/output/**`
+- 예외(LF로 해시를 기록한 파일, LF로 꺼냄): `data/reviewed/observations.jsonl`, `…/output/abp654_design_20261014_v2/design_ui_verification.json`
+
+코드가 실행 중에 해시를 대조하는, git에 있는 파일은 지침 스냅숏 두 개의 `chunks.jsonl`과 `runs/ra_guideline_refresh_2026-10-12_v1/37cdada2…pages.jsonl`(`rag/ra/ra_sources.py`의 `GuidelineIndex`, `storage/copy_serving_files.py`)이다. 나머지는 기록용 해시다. `docs/`, `eval/queries_v0.1.csv`, `gold/gold_values_v0.2.csv`, `rag/retrieval/rerank.py`도 CRLF 해시가 기록돼 있지만 대조하는 코드가 없어 대상에서 뺐다.
+
+- **Windows**: 이미 CRLF로 받은 상태이므로 pull 뒤에도 변경 표시가 없다.
+- **새로 clone한 Linux·macOS**: 바로 해시가 맞는다.
+- **이전에 clone한 Linux·macOS**: pull해도 이미 있는 파일은 LF로 남는다. 해당 경로에 로컬 수정이 없으면 프로젝트 루트에서 다시 꺼낸다.
+
+```bash
+git ls-files -z -- data 'configs/preprocess.quality.*.json' pipelines/pipeline_h/runs pipelines/pipeline_h/vendor/compare_study_standalone/output | xargs -0 rm -f --
+git checkout -- data configs pipelines/pipeline_h
+```
+
+새 파일을 이 경로에 추가하고 그 해시를 기록할 때: Python 텍스트 모드로 Windows에서 쓴 파일은 CRLF라 그대로 맞는다. LF로 쓴 파일(`newline='\n'`, `write_bytes`)의 해시를 기록했다면 `.gitattributes`에 `eol=lf` 예외를 한 줄 추가한다.
