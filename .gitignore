@@ -88,7 +88,7 @@ data/runs/stable_queries_2026-10-16*
 
 # Portfolio cleanup (2026-11-29): experiment outputs and run records taken out of git (git rm --cached).
 # They stay in git history; restore them into a working tree with
-#   git restore --source=f47d797 --worktree -- <path>
+#   git restore --source=11c12c4 --worktree -- <path>   (11c12c4: main before this cleanup)
 # Files that code or tests read, and files the docs link to as evidence, stay tracked even inside these folders
 # (ignore rules do not affect tracked files), e.g.:
 #   data/runs/retrieval_scope_2026-10-15/nondefault_gold/gold.json (eval/build_retrieval_gold.py)

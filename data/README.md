@@ -93,7 +93,7 @@ data/
 **주의:** 이 커밋을 pull하면 git이 각 PC의 작업 폴더에서 해당 파일을 지운다. 로컬에 다시 두려면 pull 뒤 프로젝트 루트에서 다음을 실행한다(파일은 무시 목록에 있으므로 다시 추적되지 않는다).
 
 ```powershell
-git restore --source=f47d797 --worktree -- data/runs data/versions/01_pilot_baseline_2026-10-10/records
+git restore --source=11c12c4 --worktree -- data/runs data/versions/01_pilot_baseline_2026-10-10/records
 ```
 
 
