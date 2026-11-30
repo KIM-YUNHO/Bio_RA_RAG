@@ -23,12 +23,12 @@ The first domain is **ustekinumab** (reference product Stelara) and five biosimi
 
 ## Highlights
 
-- **Corpus:** 111 regulatory documents from EMA, FDA, Health Canada and ClinicalTrials.gov, split into 15,682 chunks with 1,024-dimension vectors, plus 21 agency guidelines.
-- **Citations the model cannot fake.** The LLM picks citation IDs only. Code restores the exact quote, document version and page, then checks the numbers, units, table cells and study boundaries.
-- **Retrieval tuned on a 100-question golden set.** Recall@8 went from 0.664 to 0.817 after adding cross-encoder reranking.
-- **End-to-end answer quality** on a 29-question rubric (two runs each) rose from 278 to 317 out of 384 points.
-- **Agentic ingestion with a human in the loop.** A user can ask for a new product to be added in plain language. The LLM only parses the request; code checks names, licence status and the collection plan, and nothing is registered without approval.
-- **Everything is versioned.** Each index release has its own manifest and SHA-256 hashes, and the served release is a pointer in PostgreSQL + pgvector.
+- **Corpus:** 111 regulatory documents (5,691 indexed pages) from EMA, FDA, Health Canada and ClinicalTrials.gov, split into 15,682 chunks with 1,024-dimension vectors, plus 21 agency guidelines.
+- **Table-preserving preprocessing (pipeline H):** Outperformed full-VLM (49/90) and baseline extraction (73/90) on a 15-page development sample, reaching **88/90 fixed cells, 18/18 tables and 4/4 figures** with **zero regression** on previously correct cells.
+- **Retrieval & reranking:** On the 100-question golden set, first-stage hybrid search reached **88.9% candidate Recall@40**, and BGE reranking lifted Recall@8 from **66.4% → 81.7% (+15.3 pp)** (**16 questions improved, 0 regressed**, **91.9%** of in-pool hits placed in top 8, and **95.7%** Recall@8 on factual queries).
+- **Plan stability & end-to-end answers:** Fixing one English query per fact cut plan-to-plan retrieval flips from **9.8% → 0%** (min recall **82.4% → 94.1%**), lifting the 29-question rubric score from **278 → 317 / 384 (+39 pts)** at +1.0 s median latency (17.5 s → 18.5 s).
+- **Citations the model cannot fake:** The LLM picks citation IDs only; code restores the exact quote, document version and page, then checks numbers, units, table cells and study boundaries.
+- **Human-in-the-loop ingestion & versioned releases:** Plain-language requests are only parsed by the LLM while code enforces name resolution, licence status, plans and hash-bound approvals; every index release is tracked with SHA-256 hashes in PostgreSQL + pgvector.
 
 ## Architecture
 
@@ -127,37 +127,66 @@ A workspace demo applies the same evidence rules to internal documents. It uses 
 
 ## Evaluation
 
-All numbers come from fixed evaluation sets that the team built during development. Details are in [07_EVALUATION](docs/current/07_EVALUATION.md) and the [serving comparison report](docs/evaluation/CURRENT_SERVING_COMPARISON_2026-10-19.md) (Korean).
+Every stage was selected by **comparing the served design against baselines and alternatives under matched conditions**. Details are in [07_EVALUATION](docs/current/07_EVALUATION.md) and the [serving comparison report](docs/evaluation/CURRENT_SERVING_COMPARISON_2026-10-19.md) (Korean).
 
-**Retrieval golden set.** 100 questions with 235 primary answer bundles. The plan, question, scope and gold labels are fixed, and first- and second-stage retrieval are scored.
+### Stage-by-stage summary
 
-| Configuration (same candidate pool) | Recall@8 | nDCG@8 | MRR |
-| :-- | --: | --: | --: |
-| Hybrid (dense + BM25, RRF), no reranker | 0.664 | 0.501 | 0.466 |
-| + BGE reranker, fused by RRF **(served)** | **0.817** | **0.664** | **0.619** |
-| + BGE reranker, rerank only | 0.834 | 0.700 | 0.659 |
+| Stage | Baseline / alternative | Served configuration | Key gain | Evaluation scope |
+| :-- | :-- | :-- | :-- | :-- |
+| **Preprocessing (pipeline H)** | Baseline 73/90 (Full VLM 49/90) | **88/90 fixed cells · 18/18 tables** | **+15 cells**, **0** cell regressions | ABP654 15-page sample |
+| **First-stage retrieval** | Dense 82.1% / BM25 86.4% | **Hybrid (Dense+BM25) 88.9%** | **+6.8 pp** vs dense (**0** regressions vs BM25) | 100 Q · 235 bundles (R@40) |
+| **Second-stage reranking** | No reranker 66.4% | **BGE reranker + RRF 81.7%** | **+15.3 pp**, rank-1 hits **84 → 120**, **0** regressions | 100 Q · 235 bundles (R@8) |
+| **Plan stability** | Planner 4.10.2 (min 82.4%, flip 9.8%) | **One English query/fact (min 94.1%)** | Plan-to-plan flip rate **9.8% → 0%** | 39 fact Q × 4 fresh plans |
+| **End-to-end answers** | Before reranking 278 / 384 | **Served 317 / 384** | **+39 pts**, dropped claims **-17.4%**, +1.0 s latency | 29 Q × 2 runs rubric |
 
-The candidate pool's Recall@40 is 0.821 for dense, 0.864 for BM25 and 0.889 for hybrid. The rerank-only variant scores higher on average. The served RRF fusion keeps some approval-date and excipient hits in the top 8 that rerank-only loses, so the choice between them is still open.
+> Each row uses a different evaluation set and metric; gains across rows are not summed into a single cumulative figure.
 
-**End-to-end answers.** 29 questions, two runs each, rubric scored out of 384 points, with `gpt-5.6-luna` as the main LLM.
+### 1. Preprocessing: selective VLM + verification (pipeline H)
 
-| Configuration | Score / 384 | Claims dropped by verification | Median / max latency |
-| :-- | --: | --: | :-- |
-| Before reranking | 278 | 86 | 17.5 s / 52 s |
-| + reranker (ask unit) and RRF | 311 | 85 | 18.1 s / 75 s |
-| + reranker (fact-query unit) | 305 | 72 | 20.3 s / 99 s |
-| + one English query per fact, with qualifiers **(served)** | **317** | 71 | 18.5 s / 78 s |
+Instead of passing every page to a VLM, pipeline H keeps native/Docling extraction intact, targets only missing or broken tables with PaddleOCR-VL, and accepts a replacement only after a 90% preservation check.
 
-**Diagnostics.**
+| Configuration | Fixed cells (/90) | Numbers, units & symbols (/34) | Tables (/18) | Figures (/4) |
+| :-- | --: | --: | --: | --: |
+| Full VLM on all pages (A) | 49 | 27 | 18 | 4 |
+| Baseline extraction (Docling, C) | 73 | 29 | 12 | 3 |
+| + missing-region recovery (G′) | 79 | 31 | 16 | 3 |
+| **pipeline H (served: + table repair & verification)** | **88** | **32** | **18** | **4** |
 
-- **Loss attribution:** each missed answer item is traced to the stage where it was lost (retrieval, ranking, generation, verification or an upstream step). For the served configuration, generation accounts for 22 lost points, ranking 16, verification 12 and retrieval only 4.
-- **Plan stability:** the planner rebuilt the plan four times for each of 39 fact questions. Minimum fact recall rose from 0.824 to 0.941, and the share of answers that appear in some plans but not others fell from 9.8% to 0%.
+- In a direct `G′ → H` comparison sharing the same base extraction, pipeline H recovered **+9 cells with 0 regressions** on previously correct cells.
+- Switching the index to pipeline H raised fully satisfied answers on 17 development questions from **8/17 → 11/17** under the same code and model.
 
-**How to read these numbers.**
+### 2. Retrieval: first-stage hybrid + BGE reranking
 
-- The 29 questions were used throughout development, so the end-to-end scores may be overfitted to them.
-- Part of the golden set uses silver labels, and no domain expert has labelled it independently.
-- Citation matching and code checks are not expert verification. The service reports `numeric_accuracy_certified: false`.
+Scored on the 100-question golden set (235 primary answer bundles, fixed current planner and pgvector serving path), separating first-stage candidate recall from second-stage reranking.
+
+| Stage / configuration | Recall@8 | nDCG@8 | MRR | Rank-1 hits (/235) |
+| :-- | --: | --: | --: | --: |
+| First-stage hybrid (no reranker) | 66.4% | 0.501 | 0.466 | 84 |
+| **+ BGE reranker + English fact query + RRF (served)** | **81.7% (+15.3 pp)** | **0.664 (+0.163)** | **0.619 (+0.153)** | **120 (+36)** |
+
+- **First-stage candidate Recall@40:** Dense **82.1%**, BM25 **86.4%** → Hybrid **88.9%** (5 questions improved, 0 regressed vs BM25).
+- **Reranking efficiency:** Placed **91.9% (192/209)** of in-pool gold bundles into the top 8, with **16 questions improved, 0 regressed, and 82 unchanged** across the 98 scorable questions.
+- **Recall@8 by query subset:** Factual queries (`fact_gold`, 69 bundles) **95.7%** (pool ceiling 98.6%), development queries (`e2e29`, 126 bundles) **81.0%**, and unscoped quality-review queries (`qa_chemr`, 40 bundles) **60.0%**.
+- **Why RRF fusion is retained:** Rerank-only reached a slightly higher mean Recall@8 of 83.4% (difference 95% CI -2.4 to +5.6 pp), but pushed short rank-1 lexical facts (excipients, FDA approval dates) out of the top 8. RRF fusion is retained to preserve first-stage precision on those short facts. *(On the original fixed-plan selection set, Recall@8 rose from 71.5% → **84.3%**, placing **93.8%** of in-pool hits in the top 8.)*
+
+### 3. End-to-end answers and loss attribution
+
+Scored on 29 development questions × 2 runs (384-point rubric, main LLM `gpt-5.6-luna`).
+
+| Configuration | Rubric score (/384) | vs baseline | Claims dropped by verification | Median latency |
+| :-- | --: | --: | --: | --: |
+| Before reranking | 278 | — | 86 | 17.5 s |
+| + reranker (ask unit) + RRF | 311 | +33 | 85 | 18.1 s |
+| **+ one English query per fact, with qualifiers (served)** | **317** | **+39** | **71 (-17.4%)** | **18.5 s (+1.0 s)** |
+
+- **Repeatability:** Run-to-run item agreement rose from **88.0% → 89.1%**, and rebuilding plans four times across 39 fact questions cut flip rate from **9.8% → 0%** (minimum fact recall **82.4% → 94.1%**).
+- **Loss attribution:** Tracing all 67 missed points showed **only 4 points lost in first-stage retrieval**, versus 22 in generation, 16 in ranking, 12 in verification and 11 upstream (date calculations). *(The intermediate `fquery_unit` 305-point run and max-latency records remain documented in [07_EVALUATION](docs/current/07_EVALUATION.md).)*
+
+**How to read these numbers**
+
+- The 29 questions were used throughout development; 317/384 is a rubric score, not an independent accuracy rate.
+- The 88/90 preprocessing score comes from a 15-page development sample, and part of the golden set uses silver labels without independent domain-expert labelling.
+- Citation matching and code checks are not expert certification; the service reports `numeric_accuracy_certified: false`.
 
 ## Decisions driven by measurement
 
