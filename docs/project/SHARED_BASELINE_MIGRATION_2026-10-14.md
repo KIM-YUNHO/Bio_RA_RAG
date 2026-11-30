@@ -2,8 +2,8 @@
 
 - 작성: 2026-10-14 14:10 KST
 - 최종 수정: 2026-10-14 14:59 KST (9절 추가: 루트 정리. 14:45 8절 H v2 개발 평가 반영, 14:10 최초 작성)
-- 원본: `C:\Users\Admin\Documents\biosimilar_collection` (변경·이동·삭제 없음, 복사만 함)
-- 대상: `C:\Users\Admin\Documents\project_shared`
+- 원본: `%USERPROFILE%\Documents\biosimilar_collection` (변경·이동·삭제 없음, 복사만 함)
+- 대상: `%USERPROFILE%\Documents\project_shared` (지금의 이 저장소)
 - 기계 판독 기록: [migration_manifest_2026-10-14.json](migration_manifest_2026-10-14.json) (복사 230건의 원본→대상 경로·파일 수·크기, 경로 수정 파일별 치환 횟수, 해시 대조)
 
 ## 1. 요약

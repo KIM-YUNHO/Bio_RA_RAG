@@ -48,7 +48,7 @@ G′/H는 같은 새 기본 추출·독립 영역 검출을 공유하고 VLM 분
 
 현재 서비스와의 연결은 **02 H v2 → 03 연속 표 회수 → 04 보충 병합**으로 표시한다. 04는111문서·15,682청크이며, 본체와 보충의 출처·좌표·표현·벡터 연결 검사를 완료했다. 구조 검사 결과는 의미 정확도와 별도 표기한다. [현재 전처리 계보](../current/02_PREPROCESSING.md).
 
-전처리는 기존 출력에서 다음 세 사례를 골라 원시 결정 기록과 연결했다. 파일명은 발췌 PDF 기준이다. [기존 원문·구성별 결과 대조 화면](../../pipelines/pipeline_h/vendor/compare_study_standalone/output/abp654_design_20261014_v2/review_design.html)에서 전후를 확인할 수 있다.
+전처리는 기존 출력에서 다음 세 사례를 골라 원시 결정 기록과 연결했다. 파일명은 발췌 PDF 기준이다. 기존 원문·구성별 결과 대조 화면 (`pipelines/pipeline_h/vendor/compare_study_standalone/output/abp654_design_20261014_v2/review_design.html`)에서 전후를 확인할 수 있다.
 
 | 제시할 사례 | 기존 문제 | H에서 확인한 조치 | 원시 근거 |
 |---|---|---|---|
@@ -78,7 +78,7 @@ G′/H는 같은 새 기본 추출·독립 영역 검출을 공유하고 VLM 분
 
 원질문 추가나 BM25 비중 축소도 시험했다는 이력이 현재의 단순한 기본값 선택을 지지한다. 이 표는 회수율에 대한 근거다. fresh-plan Jaccard는 base .629→strip .586이므로 이 실험으로 반복 안정성까지 개선됐다고 쓰지 않는다. 전체 설정 결과는 부록A에 함께 둔다.
 
-근거: [22문항 전체 비교 원결과](../../data/runs/retrieval_stability_2026-10-14/robustness_04.json), [실행 코드](../../eval/retrieval_robustness_eval.py), [현재 프로파일](../../rag/ra_retrieval.py).
+근거: 22문항 전체 비교 원결과 (`data/runs/retrieval_stability_2026-10-14/robustness_04.json`), [실행 코드](../../eval/retrieval_robustness_eval.py), [현재 프로파일](../../rag/ra/ra_retrieval.py).
 
 선정 논리를 보조하는 준비 결과도 있다.
 
@@ -87,7 +87,7 @@ G′/H는 같은 새 기본 추출·독립 영역 검출을 공유하고 VLM 분
 | 계획기에 문서 목록 제공 | 사실 질문에서 후보 recall@40 .927→.969, @8은 .760→.760 | 정답 후보 회수를 개선하며, 최종 순위는2차와 함께 해결 |
 | 통계표 헤더 보정 | 표현변형 질문에서 대상 표k5 포함: 모듈off 2/9 → 적용9/9 | 통계량·헤더 구조를 활용해 대상 표를 앞에 공급 |
 
-두 행은 서로 다른 실험이므로 합산 개선폭을 만들지 않는다. 근거: [문서 목록 비교](../../data/runs/inventory_2026-10-15/recall.json), [통계표 통제 비교](../../data/runs/statistical_table_generalization_2026-10-14/compare_4.9.3_vs_4.9.4_vs_4.9.4-off.json).
+두 행은 서로 다른 실험이므로 합산 개선폭을 만들지 않는다. 근거: 문서 목록 비교 (`data/runs/inventory_2026-10-15/recall.json`), [통계표 통제 비교](../../data/runs/statistical_table_generalization_2026-10-14/compare_4.9.3_vs_4.9.4_vs_4.9.4-off.json).
 
 초기 정리에서는 BM25-only 행이 비어 있었다. 후속100문항 비교에서 이를 보완해 후보 Recall@40은 dense .821, BM25 .864, hybrid .889를 확인했다. 이 결과는 하이브리드의 후보 회수 선택을 지지한다. 최종 상위8과 순위의 맞교환은 [새 비교표](CURRENT_SERVING_COMPARISON_2026-10-19.md)에 함께 제시했다.
 
@@ -106,7 +106,7 @@ G′/H는 같은 새 기본 추출·독립 영역 검출을 공유하고 VLM 분
 
 설명 문장: **“동일한 후보 풀에서 현재 재정렬 방식은 정답 근거의 상위8 회수와 두 순위 지표를 모두 개선했다.”** 시간은 후보 생성·생성을 제외한 리랭커 추가 시간이다. ask 대비 속도 우위를 주장하기보다 유사한 관측 지연에서 품질이 개선된 것으로 설명한다.
 
-235묶음 기준 상위8 밖 정답은67→37개, 1위 정답은84→115개다. 풀에 있던211개 중 현재 방식은198개(93.8%)를8위 안에 올렸다. 숫자는 [원결과](../../data/runs/retrieval_gold_2026-10-16/model40_bge.json)의 저장 순위에서 집계했고 [집계 JSON](RANK_DIAGNOSTICS_2026-10-19.json)에 보존했다.
+235묶음 기준 상위8 밖 정답은67→37개, 1위 정답은84→115개다. 풀에 있던211개 중 현재 방식은198개(93.8%)를8위 안에 올렸다. 숫자는 원결과 (`data/runs/retrieval_gold_2026-10-16/model40_bge.json`)의 저장 순위에서 집계했고 [집계 JSON](RANK_DIAGNOSTICS_2026-10-19.json)에 보존했다.
 
 이 표의 계획은4.10.2 당시 고정한 것이다. 현재 채택된 재정렬 구성의 비교 근거로 사용하고, 현4.10.3 계획기 전체의 새 검색 점수로 바꾸어 부르지 않는다. 현재 nDCG·MRR의 평가 단위는 각주에 그대로 정의한다. 수치가 좋게 보이도록 산식을 변경하는 작업은 이번 선정 설명에 필요하지 않다.
 
@@ -125,7 +125,7 @@ G′/H는 같은 새 기본 추출·독립 영역 검출을 공유하고 VLM 분
 
 **BGE는 이 평가에서 recall을 유지하면서 순위 품질을 우선하는 선택이었다.** Jina는 더 빠른 대안이었다는 사실도 표시한다. 모델·질의·입력 경로 전체를 비교한 결과로 설명한다. 근거: [모델 비교 기록11:12](../RA_QUERY_HANDLING_LOG.md).
 
-RRF 선택은 별도 ask_unit 통제 비교에서 설명한다. rerank-only은 전체 recall .809, RRF는 .804였으나 세부 질문 recall은 .778→.867, MRR은 .600→.609였다. **RRF는 전체 recall 최대화보다 기존 검색의 강점을 보존하는 선택**으로 제시한다. 근거: [group_rerank 원결과](../../data/runs/retrieval_gold_2026-10-16/group_rerank.json), [선정 기록04:57](../RA_QUERY_HANDLING_LOG.md).
+RRF 선택은 별도 ask_unit 통제 비교에서 설명한다. rerank-only은 전체 recall .809, RRF는 .804였으나 세부 질문 recall은 .778→.867, MRR은 .600→.609였다. **RRF는 전체 recall 최대화보다 기존 검색의 강점을 보존하는 선택**으로 제시한다. 근거: group_rerank 원결과 (`data/runs/retrieval_gold_2026-10-16/group_rerank.json`), [선정 기록04:57](../RA_QUERY_HANDLING_LOG.md).
 
 ## 5. 현재 최종 구성과 연결하는 표
 
@@ -172,7 +172,7 @@ RRF 선택은 별도 ask_unit 통제 비교에서 설명한다. rerank-only은 �
 | q_fuse_strip | .805 | .700 |
 | q_fuse_strip_w0.5 | .797 | .555 |
 
-따라서‘선정 구성은 회수율 기준 가장 좋았다’고 설명한다. 모든 지표에서 최상이라는 주장은 사용하지 않는다. [전체 원결과](../../data/runs/retrieval_stability_2026-10-14/robustness_04.json).
+따라서‘선정 구성은 회수율 기준 가장 좋았다’고 설명한다. 모든 지표에서 최상이라는 주장은 사용하지 않는다. 전체 원결과 (`data/runs/retrieval_stability_2026-10-14/robustness_04.json`).
 
 ## 부록B. 표에 붙일 최소 각주
 

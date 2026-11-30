@@ -4,7 +4,7 @@
 - 수정: 2026-10-14 11:07 KST (3.2절에 `Collector(work=...)`와 태스크 실행 안내 추가)
 - 범위: 규제기관(EMA·FDA·Health Canada·PMDA)과 ClinicalTrials.gov의 공개 문서를 받아 `data/`에 쌓는 과정. 대상은 원본 저장, 텍스트 층 파싱, 카탈로그, SQLite 적재, 검증이다. 전처리·청크·임베딩은 [데이터 전처리 파이프라인](../DATA_PREPROCESSING_PIPELINE.md)이 다루며, 이 문서는 그 입구까지만 설명한다(8절).
 - 근거: 2026-10-13에 코드(`collect.py`, `product_search/*.py`, `build_indexes.py`, `verify.py`)와 `data/catalog/`를 직접 읽어 다시 확인했다. 이전 문서의 서술과 코드가 다르면 코드를 따랐다.
-- 이전 문서: 이 문서가 대체한 6개 문서는 [`temp/`](temp/README.md)로 옮겼다. 기록은 그대로 보존했다.
+- 이전 문서: 이 문서가 대체한 6개 문서는 `temp/` (`docs/collection/temp/README.md`)로 옮겼다. 기록은 그대로 보존했다.
 
 ## 1. 한눈에 보기
 
@@ -264,9 +264,9 @@ uv run python -m product_search.coverage
 
 | 시각 (KST) | 일 | 기록 |
 |---|---|---|
-| 2026-10-02 00:41~00:57 | 파일럿. 3제품(SB17·ABP654·CTP43)의 EMA 평가보고서 3건과 CT.gov 프로토콜·SAP 8건, 11 PDF 1,073쪽. FDA는 목록만 | [수집 계획](temp/COLLECTION_PLAN.md), [파일럿 결과](temp/PILOT_RESULTS.md) |
-| 2026-10-02 ~ 10-05 | FDA 심사 패키지·HC·PMDA·EMA 기타 문서 추가, 77건. OCR 시험(이후 수집에서 뺌) | [문서 대조표](temp/COLLECTED_DOCUMENT_MAP.md), [문서 종류 안내](temp/COLLECTED_DOCUMENT_TYPES.md) |
-| 2026-10-07 17:05~17:50 | 적재 점검. 공백 6가지(지침 0건, FDA 보충 서한·최신 라벨, Purple Book 상태, 게시 결과, 문서 층, 옛 버전 잔존)를 `product_search/`에서 보완 | [적재 문서 점검과 보완](temp/COLLECTION_GAP_REVIEW_2026-10-07.md) |
-| 2026-10-08 02:50~03:55 | 보완을 `collect.py`로 옮기고 규칙으로 고정. Yesintek(BMAB1200)·Usymro(BAT2206) 추가, 지침 21문서, 대조약 Stelara 88건을 스테이징 → 옮기기로 추가. 228건 10,632쪽. OCR은 수집에서 뺌 | [수집 기준](temp/COLLECTION_STANDARD.md) |
+| 2026-10-02 00:41~00:57 | 파일럿. 3제품(SB17·ABP654·CTP43)의 EMA 평가보고서 3건과 CT.gov 프로토콜·SAP 8건, 11 PDF 1,073쪽. FDA는 목록만 | 수집 계획 (`docs/collection/temp/COLLECTION_PLAN.md`), 파일럿 결과 (`docs/collection/temp/PILOT_RESULTS.md`) |
+| 2026-10-02 ~ 10-05 | FDA 심사 패키지·HC·PMDA·EMA 기타 문서 추가, 77건. OCR 시험(이후 수집에서 뺌) | 문서 대조표 (`docs/collection/temp/COLLECTED_DOCUMENT_MAP.md`), 문서 종류 안내 (`docs/collection/temp/COLLECTED_DOCUMENT_TYPES.md`) |
+| 2026-10-07 17:05~17:50 | 적재 점검. 공백 6가지(지침 0건, FDA 보충 서한·최신 라벨, Purple Book 상태, 게시 결과, 문서 층, 옛 버전 잔존)를 `product_search/`에서 보완 | 적재 문서 점검과 보완 (`docs/collection/temp/COLLECTION_GAP_REVIEW_2026-10-07.md`) |
+| 2026-10-08 02:50~03:55 | 보완을 `collect.py`로 옮기고 규칙으로 고정. Yesintek(BMAB1200)·Usymro(BAT2206) 추가, 지침 21문서, 대조약 Stelara 88건을 스테이징 → 옮기기로 추가. 228건 10,632쪽. OCR은 수집에서 뺌 | 수집 기준 (`docs/collection/temp/COLLECTION_STANDARD.md`) |
 | 2026-10-09 ~ 10-12 | 수집 카탈로그는 그대로. 하류에서 92문서를 전처리·임베딩하고, 지침은 별도 스냅샷으로 갱신 | [전처리 파이프라인](../DATA_PREPROCESSING_PIPELINE.md) |
 | 2026-10-13 20:10 | 이 문서로 적재 과정을 다시 정리하고, 이전 6개 문서를 `temp/`로 옮김 | 이 문서 |

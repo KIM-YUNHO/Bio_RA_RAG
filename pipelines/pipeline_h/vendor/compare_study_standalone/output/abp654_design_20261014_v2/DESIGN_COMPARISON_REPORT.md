@@ -45,7 +45,7 @@
 
 ## 확인 파일
 
-- [기존 7개와 새 2개 결과 원문 대조](review_design.html)
+- 기존 7개와 새 2개 결과 원문 대조 (`pipelines/pipeline_h/vendor/compare_study_standalone/output/abp654_design_20261014_v2/review_design.html`)
 - [정확도](design_accuracy.json) · [실측 시간](design_performance.json)
 - [동결 선택 규칙](policy.json) · [후보 채택/거절](candidate_decisions.json)
 - [그림 유형 변환](visual_decisions.json) · [비교 판정](design_comparison.json)

@@ -10,7 +10,7 @@
 
 | 항목 | 기준 |
 |---|---|
-| 메인 작업 디렉토리 | `C:\Users\Admin\Documents\biosimilar_collection` |
+| 메인 작업 디렉토리 | `%USERPROFILE%\Documents\biosimilar_collection` (원본 작업 폴더. 이 저장소로 옮기기 전 위치) |
 | 실제 운영 제품 릴리스 | `data/versions/01_pilot_baseline_2026-10-10/embedded/rag_finalization_2026-10-10_v2/` — 10,088개 청크·벡터 |
 | 제품 개발 릴리스 | `data/rag/releases/rag_source_structure_2026-10-11_v1/` |
 | 제품 범위 | SB17, ABP654, CTP43, BMAB1200, BAT2206 |
@@ -19,7 +19,7 @@
 | 개발 후보 청크·벡터 | 10,080개, BGE-M3 dense 1,024차원. 운영 데이터와 별도 |
 | 평가 보호 | 기존 보류 9문서 제외 |
 | 범위 명세 | [corpus_plan.json](../data/runs/corpus_update_2026-10-09/corpus_plan.json) |
-| 개발 릴리스 실행 요약 | [summary.json](../data/runs/rag_source_structure_release_2026-10-11_v1/summary.json) |
+| 개발 릴리스 실행 요약 | `summary.json` |
 
 전처리 엔진은 범용 구조·문자·좌표 규칙을 사용한다. 제품·기관 범위는 입력 명세에서 제한하며, 제품 ID나 질문의 정답값으로 파서 동작을 분기하지 않는다. 수집 카탈로그 전체와 이번 승인 전처리 범위는 서로 다르다.
 
@@ -39,7 +39,7 @@
 
 운영 summary의 전체 10,324청크는 **제품 10,088 + 공통 지침 236**이다. 제품 임베딩 벡터가 10,324개라는 뜻은 아니다. 운영 코드는 최신 버전으로 바뀌었지만 제품 데이터 릴리스는 10월 10일 버전을 유지한다. 10월 11일 표 조각·좌표 투영 보완은 개발 후보의 변화이며 현재 운영 효과로 보고하지 않는다.
 
-시작 스크립트 [start_ra_service.ps1](../scripts/start_ra_service.ps1)도 제품 릴리스와 지침 스냅샷을 위 경로로 지정한다. [운영 제품 임베딩 메타데이터](../data/versions/01_pilot_baseline_2026-10-10/embedded/rag_finalization_2026-10-10_v2/candidate/emb/bge-m3/meta.json)
+시작 스크립트 [start_ra_service.ps1](../scripts/start_ra_service.ps1)도 제품 릴리스와 지침 스냅샷을 위 경로로 지정한다. 운영 제품 임베딩 메타데이터 (`data/versions/01_pilot_baseline_2026-10-10/embedded/rag_finalization_2026-10-10_v2/candidate/emb/bge-m3/meta.json`)
 
 ```mermaid
 flowchart TD
@@ -68,20 +68,20 @@ flowchart TD
 
 | 단계 | 처리 내용 | 방법론·라이브러리·모델 | 주요 코드 | 목적 |
 |---|---|---|---|---|
-| **1. 원본 등록·범위 확정** | 원본, 제품·기관·문서 종류·URL·버전을 등록하고 승인/보류 자료를 구분 | 카탈로그 조회, SHA-256 기반 원본·버전 식별, 명세 기반 처리 범위 제한. Python `hashlib`, JSON/JSONL, SQLite | [collect.py](../collection/collect.py), [ingest.py](../preprocess/ingest.py), [dataset.py](../preprocess/dataset.py), [corpus.py](../preprocess/corpus.py) | 다른 제품·문서 버전 혼입과 보류 자료 누출 방지 |
-| **2. 페이지·영역 조사** | 페이지 크기·회전·텍스트 층·이미지·표/그림 후보와 좌표를 조사하고 렌더링 | PDF 객체·기하 기반 인벤토리, 페이지별 checkpoint. PyMuPDF, pdfplumber, Pillow | [inventory.py](../preprocess/inventory.py), [detect.py](../preprocess/detect.py), [dataset_inventory.py](../preprocess/dataset_inventory.py) | 자료 위치를 파악하고 영역 단위 후속 처리·원본 검토를 가능하게 함 |
-| **3. 문자 품질 검사·복구** | 미매핑 글리프, 빠진 숫자, 숨은 문자 층, 특수 기호를 점검. 확인 가능한 글꼴 매핑만 사본에 복구 | 글리프 윤곽·폭 대조와 `/ToUnicode` 복구, 글꼴별 기호 정규화. PyMuPDF, fontTools | [text_layer.py](../collection/text_layer.py), [native_fonts.py](../preprocess/native_fonts.py) | 화면에는 있지만 추출되지 않는 숫자·기호를 복원하고 native 사용 가능성 판단 |
-| **4. 레이아웃·native 추출** | 본문·제목·표·그림 영역과 읽기 순서를 잡고, 품질이 확인된 PDF 문자·표를 우선 사용 | `PP-DocLayoutV3` 영역 검출, native 우선 선택, 단순 본문의 native fast path. PaddleOCR/PaddleX API, Transformers 엔진, PyMuPDF | [cascade_worker.py](../preprocess/cascade_worker.py), [native_text.py](../preprocess/native_text.py), [native_page.py](../preprocess/native_page.py), [native_tables.py](../preprocess/native_tables.py) | 이미 정확하게 존재하는 원문을 활용하고 본문·표·캡션을 구분 |
-| **5. 일반 OCR** | native로 읽기 어려운 본문·단순 표·그림 라벨을 읽고 토큰 좌표·신뢰도 저장 | 비생성 문자 검출·인식. `PP-OCRv5_mobile_det` + `latin_PP-OCRv5_mobile_rec`; crop 단위 처리. 저신뢰 토큰은 원시 결과에 유지 | [light_ocr.py](../preprocess/light_ocr.py), [light_refinement.py](../preprocess/light_refinement.py), [figure_ocr.py](../preprocess/figure_ocr.py) | 이미지 속 문자를 확보하고 셀·라벨 연결의 위치 근거 생성 |
-| **6. 표 구조 복구** | 실제 격자·테두리·문자·OCR 좌표로 행·열·병합 셀을 복원. 캡션·각주는 본체와 분리 | 원본 기하에 따른 결정적 복구, 단순 열 정렬, OCR 좌표 투영, 닫힌 행 그룹. PyMuPDF, Pillow, 자체 구조 검사 | [source_grid.py](../preprocess/source_grid.py), [simple_grid.py](../preprocess/simple_grid.py), [projection_grid.py](../preprocess/projection_grid.py), [native_table_fragments.py](../preprocess/native_table_fragments.py), [grid_refinement.py](../preprocess/grid_refinement.py) | 값과 행/열 머리글 관계 보존, 모델의 임의 격자 생성 감소 |
-| **7. 복잡 영역 보완** | 앞 단계로 해결되지 않은 복잡 표·그래프·도식을 선택적으로 보완 | 복잡성의 양성 근거에 따른 라우팅, 로컬 `qwen3.5:9b` VLM, 구조화 응답 계약. Ollama HTTP, Python `urllib`, JSON | [visual_router.py](../preprocess/visual_router.py), [qwen_adapter.py](../preprocess/qwen_adapter.py), [qwen_contracts.py](../preprocess/qwen_contracts.py), [planned_enrichment.py](../preprocess/planned_enrichment.py), [visual_task_inputs.py](../preprocess/visual_task_inputs.py) | OCR 문자만으로 부족한 구조 보완. 응답은 검사·채택 전까지 후보로 관리 |
-| **8. 구조·문맥 연결** | 실제 절/시험 제목, 논리 부모, 물리 패널·표 조각, 캡션·각주·본문 참조를 연결 | 문서 버전·제목 계층·좌표·명시적 Table/Figure 참조에 따른 연결. 모호한 관계는 보류. 별도 영구 의미 그래프 DB는 사용하지 않음 | [visual_groups.py](../preprocess/visual_groups.py), [visual_context.py](../preprocess/visual_context.py), [table_context.py](../preprocess/table_context.py), [table_caption_ownership.py](../preprocess/table_caption_ownership.py), [document_structure.py](../rag/document_structure.py) | 검색된 본문에서 관련 시각 객체를 복원하고 제목·설명·단위 문맥 유지 |
-| **9. 표현 검증·채택·보류** | native/OCR/VLM 후보와 실제 선택 표현을 보존하고 검색 허용·검토·제외 상태 판정 | 스키마·출처·원본 기하·문자 범위 검사. 셀 겹침·누락·span·미배치 토큰, 빈 칸/비공개/판독 불가를 구분 | [hybrid_validate.py](../preprocess/hybrid_validate.py), [table_quality.py](../preprocess/table_quality.py), [table_representation.py](../preprocess/table_representation.py), [queue_finalize.py](../preprocess/queue_finalize.py), [region_review.py](../preprocess/region_review.py) | 형식 통과와 원본 확인을 구분하고 불완전 표현의 무조건 채택 방지 |
-| **10. 청킹·검색 헤더** | 허용 표현을 구조·토큰 경계로 묶고 헤더·부모·원문 범위 저장. 반복 페이지 장식과 중복 구성 영역을 제외 | 구조 경계와 토큰 예산을 함께 사용하는 청킹, BGE-M3 토크나이저, 제한 overlap, 표의 닫힌 블록 분할·헤더 반복, 원문 범위 재구성 | [preprocessed_chunks.py](../rag/preprocessed_chunks.py), [chunking.py](../rag/chunking.py), [build_chunks.py](../rag/build_chunks.py), [table_blocks.py](../rag/table_blocks.py), [context_units.py](../rag/context_units.py) | 검색 가능한 크기를 확보하면서 조건·표 구조·원본 위치를 복원 가능하게 유지 |
-| **11. 임베딩·재사용** | `header + 실제 줄바꿈 + text`를 벡터화. 동일 입력은 기존 벡터 재사용 | `BAAI/bge-m3` dense 1,024차원, CLS pooling·정규화, cosine 유사도. Sentence Transformers, Transformers, PyTorch/CUDA, NumPy. 입력 일치와 이전 색인 계약 검사 | [embed_index.py](../rag/embed_index.py), [incremental_embeddings.py](../rag/incremental_embeddings.py) | 의미 검색 지원, 변경되지 않은 입력의 반복 계산 감소 |
-| **12. 릴리스 조립·검증** | 검증한 추출·청크·벡터 구성요소를 통합하고 새 명세 저장 | 구성요소별 해시·원본 버전·청크 ID/순서·차원·유한값·정규화·입력 잘림·보류 제외 검사. 파일 기반 릴리스, NumPy `.npy` | [release.py](../rag/release.py), [search.py](../rag/search.py)의 `load_index`, [review_viewer/data.py](../review_viewer/data.py) | 청크와 벡터의 대응 및 재현성 확보, 이전 결과 보존 |
-| **별도: HTML 입력** | 저장 HTML의 본문·제목·목록·표를 정리하고 로컬 PDF 파생본을 생성 | 표준 `HTMLParser`로 허용 요소 보존, 스크립트·탐색 요소 등 제거, PyMuPDF `Story` 렌더링. 외부 자원 resolver 없음 | [html_inventory.py](../preprocess/html_inventory.py), [html_render.py](../preprocess/html_render.py) | HTML을 공통 페이지 처리에 연결하고 원본 HTML과 렌더 PDF의 정체성을 별도 보존 |
-| **별도: 공통 지침** | 저장 native 파싱과 문서 상태를 제품 독립 스냅샷으로 구성 | 원본·파서 해시 고정, 페이지 단위 원문, SQLite FTS5 BM25. 추가 임베딩·OCR 없이 구성 | [ra_sources.py](../rag/ra_sources.py) | 제품 심사 선례와 공통 지침을 독립 출처로 검색·인용 |
+| **1. 원본 등록·범위 확정** | 원본, 제품·기관·문서 종류·URL·버전을 등록하고 승인/보류 자료를 구분 | 카탈로그 조회, SHA-256 기반 원본·버전 식별, 명세 기반 처리 범위 제한. Python `hashlib`, JSON/JSONL, SQLite | [collect.py](../collection/collect.py), [ingest.py](../preprocess/ingest.py), `dataset.py`, `corpus.py` | 다른 제품·문서 버전 혼입과 보류 자료 누출 방지 |
+| **2. 페이지·영역 조사** | 페이지 크기·회전·텍스트 층·이미지·표/그림 후보와 좌표를 조사하고 렌더링 | PDF 객체·기하 기반 인벤토리, 페이지별 checkpoint. PyMuPDF, pdfplumber, Pillow | `inventory.py`, `detect.py`, `dataset_inventory.py` | 자료 위치를 파악하고 영역 단위 후속 처리·원본 검토를 가능하게 함 |
+| **3. 문자 품질 검사·복구** | 미매핑 글리프, 빠진 숫자, 숨은 문자 층, 특수 기호를 점검. 확인 가능한 글꼴 매핑만 사본에 복구 | 글리프 윤곽·폭 대조와 `/ToUnicode` 복구, 글꼴별 기호 정규화. PyMuPDF, fontTools | [text_layer.py](../collection/text_layer.py), [native_fonts.py](../preprocess/source/native_fonts.py) | 화면에는 있지만 추출되지 않는 숫자·기호를 복원하고 native 사용 가능성 판단 |
+| **4. 레이아웃·native 추출** | 본문·제목·표·그림 영역과 읽기 순서를 잡고, 품질이 확인된 PDF 문자·표를 우선 사용 | `PP-DocLayoutV3` 영역 검출, native 우선 선택, 단순 본문의 native fast path. PaddleOCR/PaddleX API, Transformers 엔진, PyMuPDF | [cascade_worker.py](../preprocess/ocr/cascade_worker.py), [native_text.py](../preprocess/source/native_text.py), [native_page.py](../preprocess/source/native_page.py), [native_tables.py](../preprocess/source/native_tables.py) | 이미 정확하게 존재하는 원문을 활용하고 본문·표·캡션을 구분 |
+| **5. 일반 OCR** | native로 읽기 어려운 본문·단순 표·그림 라벨을 읽고 토큰 좌표·신뢰도 저장 | 비생성 문자 검출·인식. `PP-OCRv5_mobile_det` + `latin_PP-OCRv5_mobile_rec`; crop 단위 처리. 저신뢰 토큰은 원시 결과에 유지 | [light_ocr.py](../preprocess/ocr/light_ocr.py), `light_refinement.py`, `figure_ocr.py` | 이미지 속 문자를 확보하고 셀·라벨 연결의 위치 근거 생성 |
+| **6. 표 구조 복구** | 실제 격자·테두리·문자·OCR 좌표로 행·열·병합 셀을 복원. 캡션·각주는 본체와 분리 | 원본 기하에 따른 결정적 복구, 단순 열 정렬, OCR 좌표 투영, 닫힌 행 그룹. PyMuPDF, Pillow, 자체 구조 검사 | [source_grid.py](../preprocess/tables/source_grid.py), [simple_grid.py](../preprocess/tables/simple_grid.py), [projection_grid.py](../preprocess/tables/projection_grid.py), [native_table_fragments.py](../preprocess/source/native_table_fragments.py), [grid_refinement.py](../preprocess/tables/grid_refinement.py) | 값과 행/열 머리글 관계 보존, 모델의 임의 격자 생성 감소 |
+| **7. 복잡 영역 보완** | 앞 단계로 해결되지 않은 복잡 표·그래프·도식을 선택적으로 보완 | 복잡성의 양성 근거에 따른 라우팅, 로컬 `qwen3.5:9b` VLM, 구조화 응답 계약. Ollama HTTP, Python `urllib`, JSON | [visual_router.py](../preprocess/extraction/visual_router.py), [qwen_adapter.py](../preprocess/ocr/qwen_adapter.py), [qwen_contracts.py](../preprocess/ocr/qwen_contracts.py), [planned_enrichment.py](../preprocess/extraction/planned_enrichment.py), [visual_task_inputs.py](../preprocess/extraction/visual_task_inputs.py) | OCR 문자만으로 부족한 구조 보완. 응답은 검사·채택 전까지 후보로 관리 |
+| **8. 구조·문맥 연결** | 실제 절/시험 제목, 논리 부모, 물리 패널·표 조각, 캡션·각주·본문 참조를 연결 | 문서 버전·제목 계층·좌표·명시적 Table/Figure 참조에 따른 연결. 모호한 관계는 보류. 별도 영구 의미 그래프 DB는 사용하지 않음 | [visual_groups.py](../preprocess/visual/visual_groups.py), [visual_context.py](../preprocess/visual/visual_context.py), [table_context.py](../preprocess/tables/table_context.py), [table_caption_ownership.py](../preprocess/tables/table_caption_ownership.py), [document_structure.py](../rag/index/document_structure.py) | 검색된 본문에서 관련 시각 객체를 복원하고 제목·설명·단위 문맥 유지 |
+| **9. 표현 검증·채택·보류** | native/OCR/VLM 후보와 실제 선택 표현을 보존하고 검색 허용·검토·제외 상태 판정 | 스키마·출처·원본 기하·문자 범위 검사. 셀 겹침·누락·span·미배치 토큰, 빈 칸/비공개/판독 불가를 구분 | [hybrid_validate.py](../preprocess/extraction/hybrid_validate.py), [table_quality.py](../preprocess/tables/table_quality.py), [table_representation.py](../preprocess/tables/table_representation.py), [queue_finalize.py](../preprocess/extraction/queue_finalize.py), [region_review.py](../preprocess/extraction/region_review.py) | 형식 통과와 원본 확인을 구분하고 불완전 표현의 무조건 채택 방지 |
+| **10. 청킹·검색 헤더** | 허용 표현을 구조·토큰 경계로 묶고 헤더·부모·원문 범위 저장. 반복 페이지 장식과 중복 구성 영역을 제외 | 구조 경계와 토큰 예산을 함께 사용하는 청킹, BGE-M3 토크나이저, 제한 overlap, 표의 닫힌 블록 분할·헤더 반복, 원문 범위 재구성 | [preprocessed_chunks.py](../rag/index/preprocessed_chunks.py), [chunking.py](../rag/index/chunking.py), [build_chunks.py](../rag/index/build_chunks.py), [table_blocks.py](../rag/evidence/table_blocks.py), [context_units.py](../rag/index/context_units.py) | 검색 가능한 크기를 확보하면서 조건·표 구조·원본 위치를 복원 가능하게 유지 |
+| **11. 임베딩·재사용** | `header + 실제 줄바꿈 + text`를 벡터화. 동일 입력은 기존 벡터 재사용 | `BAAI/bge-m3` dense 1,024차원, CLS pooling·정규화, cosine 유사도. Sentence Transformers, Transformers, PyTorch/CUDA, NumPy. 입력 일치와 이전 색인 계약 검사 | [embed_index.py](../rag/index/embed_index.py), [incremental_embeddings.py](../rag/index/incremental_embeddings.py) | 의미 검색 지원, 변경되지 않은 입력의 반복 계산 감소 |
+| **12. 릴리스 조립·검증** | 검증한 추출·청크·벡터 구성요소를 통합하고 새 명세 저장 | 구성요소별 해시·원본 버전·청크 ID/순서·차원·유한값·정규화·입력 잘림·보류 제외 검사. 파일 기반 릴리스, NumPy `.npy` | [release.py](../rag/index/release.py), [search.py](../rag/retrieval/search.py)의 `load_index`, `review_viewer/data.py` | 청크와 벡터의 대응 및 재현성 확보, 이전 결과 보존 |
+| **별도: HTML 입력** | 저장 HTML의 본문·제목·목록·표를 정리하고 로컬 PDF 파생본을 생성 | 표준 `HTMLParser`로 허용 요소 보존, 스크립트·탐색 요소 등 제거, PyMuPDF `Story` 렌더링. 외부 자원 resolver 없음 | [html_inventory.py](../preprocess/source/html_inventory.py), [html_render.py](../preprocess/source/html_render.py) | HTML을 공통 페이지 처리에 연결하고 원본 HTML과 렌더 PDF의 정체성을 별도 보존 |
+| **별도: 공통 지침** | 저장 native 파싱과 문서 상태를 제품 독립 스냅샷으로 구성 | 원본·파서 해시 고정, 페이지 단위 원문, SQLite FTS5 BM25. 추가 임베딩·OCR 없이 구성 | [ra_sources.py](../rag/ra/ra_sources.py) | 제품 심사 선례와 공통 지침을 독립 출처로 검색·인용 |
 
 ## 3. 사용 도구·모델·실행 환경
 
@@ -104,7 +104,7 @@ flowchart TD
 
 Paddle worker와 Qwen, GPU 임베딩은 필요한 단계에서 순차적으로 메모리를 사용한다. 완료한 캐시 재사용과 코드/입력 변경 후 새 출력 생성은 구분한다.
 
-OCR 모델의 커밋과 파일 해시는 [light_ocr_manifest.json](../models/paddle/light_ocr_manifest.json)에 있다. BGE-M3의 릴리스 메타데이터는 `revision=null`이므로 특정 Hugging Face 커밋을 확정해서 쓰지 않는다. 대신 실제 로드 가중치·토크나이저·풀링 설정의 지문을 저장한다. 해당 모델의 `loaded_state_sha256`은 `5b967a9c96c282deab4ed597747d48ce21673ff6bdfa29fe6c49713aa4eb0a82`다. [임베딩 메타데이터](../data/rag/releases/rag_source_structure_2026-10-11_v1/candidate/emb/bge-m3/meta.json)
+OCR 모델의 커밋과 파일 해시는 `light_ocr_manifest.json`에 있다. BGE-M3의 릴리스 메타데이터는 `revision=null`이므로 특정 Hugging Face 커밋을 확정해서 쓰지 않는다. 대신 실제 로드 가중치·토크나이저·풀링 설정의 지문을 저장한다. 해당 모델의 `loaded_state_sha256`은 `5b967a9c96c282deab4ed597747d48ce21673ff6bdfa29fe6c49713aa4eb0a82`다. 임베딩 메타데이터 (`data/rag/releases/rag_source_structure_2026-10-11_v1/candidate/emb/bge-m3/meta.json`)
 
 ### 3.2 실제 확인한 라이브러리
 
@@ -131,7 +131,7 @@ OCR 모델의 커밋과 파일 해시는 [light_ocr_manifest.json](../models/pad
 
 ## 4. 메인 작업 디렉토리와 산출물 위치
 
-아래 모든 상대 경로의 기준은 `C:\Users\Admin\Documents\biosimilar_collection`이다. 원본, 추출, 검색 후보, 고정 릴리스, 실행 영수증을 별도 디렉토리로 관리한다.
+아래 모든 상대 경로의 기준은 원본 작업 폴더 `%USERPROFILE%\Documents\biosimilar_collection`이다. 원본, 추출, 검색 후보, 고정 릴리스, 실행 영수증을 별도 디렉토리로 관리한다.
 
 | 경로 | 역할 |
 |---|---|
@@ -167,7 +167,7 @@ OCR 모델의 커밋과 파일 해시는 [light_ocr_manifest.json](../models/pad
 | 운영 미반영 개발 릴리스 | `data/rag/releases/rag_source_structure_2026-10-11_v1/candidate/` |
 | 개발본 실행·검증·코드 사본 | `data/runs/rag_source_structure_release_2026-10-11_v1/` |
 
-최종 개발본은 위 두 변경 구성요소와 이전의 허용된 구성요소를 조립한 결과다. 모든 원본을 하나의 새 추출 폴더에서 다시 읽은 결과가 아니다. 정확한 구성요소 출처와 해시는 [release_manifest.json](../data/rag/releases/rag_source_structure_2026-10-11_v1/release_manifest.json)을 따른다.
+최종 개발본은 위 두 변경 구성요소와 이전의 허용된 구성요소를 조립한 결과다. 모든 원본을 하나의 새 추출 폴더에서 다시 읽은 결과가 아니다. 정확한 구성요소 출처와 해시는 `release_manifest.json`을 따른다.
 
 ## 5. 만들어진 과정과 실제 실행 코드
 
@@ -186,21 +186,21 @@ OCR 모델의 커밋과 파일 해시는 [light_ocr_manifest.json](../models/pad
 
 10월 11일 복잡 ROI 점검에서는 일반 OCR 1회와 로컬 Qwen 1회를 사용했다. Qwen의 선언 열 수와 실제 셀 수가 달라 응답을 완료 후보로 채택하지 않았다. 같은 OCR의 45개 토큰을 좌표·빈 공간으로 재구성한 8열×4행 표현을 원본과 확인해 사용했다. 해당 영역의 기존 HTML 형식 통과는 행·열 관계의 정확성을 뜻하지 않았다.
 
-10월 11일 두 개발 차수의 새 BGE-M3 입력은 합계 46개다. 나머지 벡터는 동일 입력의 기존 결과를 재사용했다. 문서·청크 수 변화와 RAG 정답률 변화를 동일한 지표로 해석하지 않는다. [구조 보완 기록](rag/RAG_SOURCE_STRUCTURE_UPDATE_2026-10-11.md)
+10월 11일 두 개발 차수의 새 BGE-M3 입력은 합계 46개다. 나머지 벡터는 동일 입력의 기존 결과를 재사용했다. 문서·청크 수 변화와 RAG 정답률 변화를 동일한 지표로 해석하지 않는다. 구조 보완 기록 (`docs/rag/RAG_SOURCE_STRUCTURE_UPDATE_2026-10-11.md`)
 
 ### 5.2 공통 코드와 당시 배치 실행 코드
 
 | 코드 | 역할 |
 |---|---|
-| [preprocess/cli.py](../preprocess/cli.py), [__main__.py](../preprocess/__main__.py) | `inventory`, `process`, `workflow`, `validate`, `chunk`, `regroup` 등 실행 입구 |
-| [preprocess/workflow.py](../preprocess/workflow.py) | 입력·추출·라벨 처리·청킹·임베딩·보고서와 재개를 연결하는 공통 조정 코드 |
-| [preprocess/hybrid.py](../preprocess/hybrid.py), [paddle_adapter.py](../preprocess/paddle_adapter.py), [hybrid_config.py](../preprocess/hybrid_config.py) | native/Paddle 결과, 선택적 Qwen, 캐시·입력 설정·산출물 관리 |
-| [tmp/run_light_region_batch.py](../tmp/run_light_region_batch.py) | 기존 완료 결과의 필요한 영역을 일반 OCR로 보완한 배치 |
-| [tmp/complete_preprocessing_corpus.py](../tmp/complete_preprocessing_corpus.py) | 승인 코퍼스의 구조 보완·청크 준비 |
-| [tmp/finalize_preprocessing_corpus.py](../tmp/finalize_preprocessing_corpus.py) | 남은 표 판정·최종화, 청킹·임베딩·릴리스 조립 |
-| [tmp/build_native_fragment_candidate.py](../tmp/build_native_fragment_candidate.py) | 10월 11일 native 표 조각 후보 생성·청킹·증분 임베딩·릴리스 조립 |
-| [tmp/repair_audited_complex_table.py](../tmp/repair_audited_complex_table.py) | 원본 구조 결함을 확인한 제한 ROI의 OCR→Qwen 점검 |
-| [tmp/build_source_structure_release.py](../tmp/build_source_structure_release.py) | OCR 좌표 투영 복구와 native 보완 구성요소를 조립해 10월 11일 개발본 생성 |
+| `preprocess/cli.py`, `__main__.py` | `inventory`, `process`, `workflow`, `validate`, `chunk`, `regroup` 등 실행 입구 |
+| `preprocess/workflow.py` | 입력·추출·라벨 처리·청킹·임베딩·보고서와 재개를 연결하는 공통 조정 코드 |
+| [preprocess/hybrid.py](../preprocess/extraction/hybrid.py), [paddle_adapter.py](../preprocess/ocr/paddle_adapter.py), [hybrid_config.py](../preprocess/hybrid_config.py) | native/Paddle 결과, 선택적 Qwen, 캐시·입력 설정·산출물 관리 |
+| `tmp/run_light_region_batch.py` | 기존 완료 결과의 필요한 영역을 일반 OCR로 보완한 배치 |
+| `tmp/complete_preprocessing_corpus.py` | 승인 코퍼스의 구조 보완·청크 준비 |
+| `tmp/finalize_preprocessing_corpus.py` | 남은 표 판정·최종화, 청킹·임베딩·릴리스 조립 |
+| `tmp/build_native_fragment_candidate.py` | 10월 11일 native 표 조각 후보 생성·청킹·증분 임베딩·릴리스 조립 |
+| `tmp/repair_audited_complex_table.py` | 원본 구조 결함을 확인한 제한 ROI의 OCR→Qwen 점검 |
+| `tmp/build_source_structure_release.py` | OCR 좌표 투영 복구와 native 보완 구성요소를 조립해 10월 11일 개발본 생성 |
 
 `tmp/` 스크립트는 당시 입력 경로·구성요소·대상 영역을 고정한 실행 조정 코드다. 일반적인 표 판독·복구 방법론은 `preprocess/`의 공통 모듈에 있다. 특정 ROI를 선택한 개발 배치를 임의 새 문서에 대한 범용 실행 명령으로 사용하지 않는다.
 
@@ -267,7 +267,7 @@ OCR 모델의 커밋과 파일 해시는 [light_ocr_manifest.json](../models/pad
 | `ra_guidelines_native_2026-10-11_v1` | 21문서·238페이지 청크. 기존 native 파싱 활용, native 읽기 불가 1페이지 제외 |
 | `ra_guidelines_native_2026-10-12_v2` | 현재 저장 명세상 21문서·236페이지 청크. 10월 12일 지침 상태·원문 불일치 점검 후 갱신 |
 
-10월 12일에는 철회 문서의 검색/모델 입력 제외와 저장 EMA 초안의 최종본 교체를 반영했다. 그 이력은 [지침 상태 기록](rag/GUIDELINE_STATUS_2026-10-12.md)과 [당일 작업 기록](rag/RA_TODAY_COMPLETION_2026-10-12.md)에 있다. 스냅샷의 `current_validity_verified=false`는 그대로이므로, 상태 기록을 모든 지침 적용 판단의 자동 인증으로 확대하지 않는다. [현재 지침 스냅샷 명세](../data/guidelines/ra_guidelines_native_2026-10-12_v2/manifest.json)
+10월 12일에는 철회 문서의 검색/모델 입력 제외와 저장 EMA 초안의 최종본 교체를 반영했다. 그 이력은 [지침 상태 기록](rag/GUIDELINE_STATUS_2026-10-12.md)과 당일 작업 기록 (`docs/rag/RA_TODAY_COMPLETION_2026-10-12.md`)에 있다. 스냅샷의 `current_validity_verified=false`는 그대로이므로, 상태 기록을 모든 지침 적용 판단의 자동 인증으로 확대하지 않는다. [현재 지침 스냅샷 명세](../data/guidelines/ra_guidelines_native_2026-10-12_v2/manifest.json)
 
 질문 해석·검색·원문 구간 ID 선택·답변 생성·주장별 인용/수치/조건 검증은 전처리 이후 RAG 단계다. 새 그래프 전처리나 전체 임베딩 재생성을 그 단계의 필수 조건으로 삼지 않는다. 최신 RAG 운영 버전과 모델은 [서비스 안내](../rag_service/README.md)를 따른다.
 
@@ -277,7 +277,7 @@ OCR 모델의 커밋과 파일 해시는 [light_ocr_manifest.json](../models/pad
 
 ```powershell
 # 작업 기준 위치
-Set-Location -LiteralPath 'C:\Users\Admin\Documents\biosimilar_collection'
+Set-Location -LiteralPath "$env:USERPROFILE\Documents\biosimilar_collection"
 
 # 새 PDF의 기본 추출·청킹·임베딩: Qwen 보완은 대기 상태로 남김
 .\.venv\Scripts\python.exe -X utf8 -B -m preprocess workflow --input 'C:\path\document.pdf' --out data/preprocessed/new_document_001 --no-qwen
@@ -292,7 +292,7 @@ Set-Location -LiteralPath 'C:\Users\Admin\Documents\biosimilar_collection'
 .\.venv\Scripts\python.exe -X utf8 -B rag/embed_index.py --rag-dir data/rag/candidates/new_document_001 --model bge-m3 --local-only
 ```
 
-`workflow` 자체가 후보 색인까지 만들 수 있으므로 마지막 두 명령은 단계를 따로 실행할 때의 예시다. 기존 색인을 다시 만드는 선행 조건이 아니다. 선택적 보완·재개·검토 화면 실행은 [전처리 README](../preprocess/README.md), [검토 화면 README](../review_viewer/README.md)를 따른다.
+`workflow` 자체가 후보 색인까지 만들 수 있으므로 마지막 두 명령은 단계를 따로 실행할 때의 예시다. 기존 색인을 다시 만드는 선행 조건이 아니다. 선택적 보완·재개·검토 화면 실행은 [전처리 README](../preprocess/README.md), 검토 화면 README (`review_viewer/README.md`)를 따른다.
 
 ## 10. 검증 범위와 남은 한계
 
@@ -307,12 +307,12 @@ Set-Location -LiteralPath 'C:\Users\Admin\Documents\biosimilar_collection'
 - [운영 원칙](PIPELINE_PRINCIPLES.md)
 - [RA 문서 적재 파이프라인](collection/INGESTION_PIPELINE.md)
 - [PDF 문자 층 복구](preprocessing/TEXT_LAYER_REPAIR.md)
-- [일반 OCR과 VLM 분리](preprocessing/OCR_CASCADE_UPDATE_2026-10-09.md)
-- [문맥 연결 구현](preprocessing/VISUAL_CONTEXT_IMPLEMENTATION_2026-10-08.md)
+- 일반 OCR과 VLM 분리 (`docs/preprocessing/OCR_CASCADE_UPDATE_2026-10-09.md`)
+- 문맥 연결 구현 (`docs/preprocessing/VISUAL_CONTEXT_IMPLEMENTATION_2026-10-08.md`)
 - [전처리 완료 실행](preprocessing/PIPELINE_COMPLETION_2026-10-10.md)
-- [10월 11일 원문 구조 개발 릴리스](rag/RAG_SOURCE_STRUCTURE_UPDATE_2026-10-11.md)
-- [개발 릴리스 명세](../data/rag/releases/rag_source_structure_2026-10-11_v1/release_manifest.json)
-- [개발 릴리스 실행 요약](../data/runs/rag_source_structure_release_2026-10-11_v1/summary.json)
-- [임베딩 메타데이터](../data/rag/releases/rag_source_structure_2026-10-11_v1/candidate/emb/bge-m3/meta.json)
+- 10월 11일 원문 구조 개발 릴리스 (`docs/rag/RAG_SOURCE_STRUCTURE_UPDATE_2026-10-11.md`)
+- 개발 릴리스 명세 (`data/rag/releases/rag_source_structure_2026-10-11_v1/release_manifest.json`)
+- 개발 릴리스 실행 요약 (`data/runs/rag_source_structure_release_2026-10-11_v1/summary.json`)
+- 임베딩 메타데이터 (`data/rag/releases/rag_source_structure_2026-10-11_v1/candidate/emb/bge-m3/meta.json`)
 
 이 문서의 버전·수치가 후속 실행과 달라지면 해당 릴리스 명세와 실행 영수증을 먼저 확인하고 이 문서를 갱신한다.

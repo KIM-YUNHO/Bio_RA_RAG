@@ -1,8 +1,8 @@
 # Biosimilar Discovery & Collection (`product_search/`)
 
 - 수정: 2026-10-15. 바이오시밀러가 없는 성분도 EMA 허가 의약품·Purple Book의 성분/허가명으로 탐색한다. 예: `Ocrevus`, `ocrelizumab`. 적재 계획은 선택한 EMA 제품번호 또는 FDA BLA 번호와 성분을 다시 대조한다. 오리지널은 이미 등록된 개발코드를 유지하며, 확인된 코드가 없으면 허가명 기반 ID를 사용한다(`OCREVUS`). EPAR의 시험번호를 개발코드로 추측하지 않는다. 사전 제품 등록은 필요하지 않으며 스테이징 수집·확인표 승인 절차는 같다.
-- 수정: 2026-10-08 02:58 KST. 아래 보완 단계는 모두 프로젝트 `collect.py`로 옮겼다. 이 폴더는 같은 코드를 `product_search/data/`에 대해 실행하는 입구다. 규칙 파일 `document_kinds.json`·`guidelines.json`은 프로젝트 루트로 옮겼고 `--annotate`는 없앴다(성분·대조약은 수집할 때 기록한다). 규칙은 [수집 기준](../docs/collection/temp/COLLECTION_STANDARD.md). Yesintek·Usymro는 프로젝트 `data/`에 정식으로 추가했으며 여기 데이터는 2026-10-07 시험 수집본이다.
-- 수정: 2026-10-07 17:47 KST. 적재 점검을 반영해 다음을 추가했다. FDA 보충신청 서한·최신 라벨, Purple Book 허가 상태, 게시된 시험 결과, 문서 층 분류, 지침 수집(`guidelines.py`), 공백 점검(`coverage.py`), SQLite 이전 버전 정리. 근거는 [적재 문서 점검과 보완](../docs/collection/temp/COLLECTION_GAP_REVIEW_2026-10-07.md).
+- 수정: 2026-10-08 02:58 KST. 아래 보완 단계는 모두 프로젝트 `collect.py`로 옮겼다. 이 폴더는 같은 코드를 `product_search/data/`에 대해 실행하는 입구다. 규칙 파일 `document_kinds.json`·`guidelines.json`은 프로젝트 루트로 옮겼고 `--annotate`는 없앴다(성분·대조약은 수집할 때 기록한다). 규칙은 수집 기준 (`docs/collection/temp/COLLECTION_STANDARD.md`). Yesintek·Usymro는 프로젝트 `data/`에 정식으로 추가했으며 여기 데이터는 2026-10-07 시험 수집본이다.
+- 수정: 2026-10-07 17:47 KST. 적재 점검을 반영해 다음을 추가했다. FDA 보충신청 서한·최신 라벨, Purple Book 허가 상태, 게시된 시험 결과, 문서 층 분류, 지침 수집(`guidelines.py`), 공백 점검(`coverage.py`), SQLite 이전 버전 정리. 근거는 적재 문서 점검과 보완 (`docs/collection/temp/COLLECTION_GAP_REVIEW_2026-10-07.md`).
 
 성분명 또는 제품명을 검색하여 글로벌 규제기관(EMA, FDA, Health Canada) 및 ClinicalTrials.gov의 바이오시밀러 승인·임상 문서를 탐색하고,
 해당 제품들의 원문 PDF·HTML 문서 수집, 텍스트 파싱, SQLite DB 적재를 자동으로 수행하는 독립 모듈 및 웹 UI입니다.

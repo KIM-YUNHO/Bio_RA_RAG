@@ -1,0 +1,22 @@
+# Line endings of hash-checked text data
+#
+# The SHA-256 values recorded in this repository (guideline manifests, run records,
+# evaluation identities) were computed on Windows working trees, where Git checks text
+# out with CRLF (core.autocrlf=true). Git stores these files with LF, so a Linux or
+# macOS checkout hashed differently and checks such as GuidelineIndex failed with
+# "Guideline snapshot changed". These rules check the data out with CRLF on every
+# platform, so it hashes the same everywhere.
+#
+# The stored blobs stay LF, so Windows working trees show no change. text=auto leaves
+# binary files (PDF, PNG, NPY) alone. Data contents and recorded hashes are unchanged.
+# An existing Linux/macOS checkout keeps LF files until they are checked out again:
+# see data/README.md, section 7.
+
+data/**                                                         text=auto eol=crlf
+configs/preprocess.quality.*.json                               text=auto eol=crlf
+pipelines/pipeline_h/runs/**                                    text=auto eol=crlf
+pipelines/pipeline_h/vendor/compare_study_standalone/output/**  text=auto eol=crlf
+
+# Exceptions inside those folders: their recorded hash was taken on the LF bytes.
+data/reviewed/observations.jsonl                                text=auto eol=lf
+pipelines/pipeline_h/vendor/compare_study_standalone/output/abp654_design_20261014_v2/design_ui_verification.json text=auto eol=lf

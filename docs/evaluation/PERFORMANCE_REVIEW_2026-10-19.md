@@ -107,7 +107,7 @@ G′/H의 84.78/107.69초는 공유한 새 Docling·PP 검출 시간과 각 분�
 
 별도 속도 시험은 표 crop 4개에서 저장 단건 합 126.68초 → batch2 48.73초 → batch4 36.21초였다. 셀·숫자 multiset·gate 판정은 같았고 batch4 peak torch reserved는 2.72GiB였다. RTX 4070 Laptop 8GB의 소표본 단일 실행이므로 전체 처리량이나 반복평균으로 확대하지 않는다. 금전 비용을 비교한 전처리 실험은 확인되지 않았다.
 
-근거: [H v2 완료 보고](../preprocessing/pipeline_h/FINAL_REPORT_ustekinumab_20261014_v2.md), [보충 완료 보고](../../pipelines/pipeline_h/runs/supplement_20261014/FINAL_REPORT.md), [작업 로그](../preprocessing/pipeline_h/WORK_LOG.md), [VLM 실행 기록](../../data/versions/02_pipeline_h_2026-10-14/records/vlm_runtime.json).
+근거: [H v2 완료 보고](../preprocessing/pipeline_h/FINAL_REPORT_ustekinumab_20261014_v2.md), 보충 완료 보고 (`pipelines/pipeline_h/runs/supplement_20261014/FINAL_REPORT.md`), [작업 로그](../preprocessing/pipeline_h/WORK_LOG.md), [VLM 실행 기록](../../data/versions/02_pipeline_h_2026-10-14/records/vlm_runtime.json).
 
 현재 남은 한계는 연속 표 후보 94개 보류, 절 정보 없는 청크 4,227개, 잘못 상속된 시험 제목, 일부 기호·셀 병합·좌표 경고다. 로그의 **90/90은 저장 후보 재검증과 CPU 표 1회에 의한 부분 회귀**이므로 현재 전체 H 정확도로 올려 쓰지 않는다. 시각 평가 split은 `strict_holdout_ready:false`, 프로토콜은 `independent_generalization_ready:false`·`gold_release_ready:false`다. 근거: [현재 전처리 한계](../current/02_PREPROCESSING.md), [시각 평가 split](../../configs/preprocess.visual.split.json), [시각 평가 프로토콜](../../configs/preprocess.visual.evaluation.protocol.json).
 
@@ -152,7 +152,7 @@ G′/H의 84.78/107.69초는 공유한 새 Docling·PP 검출 시간과 각 분�
 | 통계표 헤더 검색 | 4.9.3 / 4.9.4 / 모듈 off. 같은 색인·저장 계획 | 개발 8건 k5: 8/8→8/8, off2/8. 표현변형 9건: 3/9→9/9, off2/9 | 현재 모듈 사용. k12에서는 모두 hit여서 주효과는 순위 |
 | 상위 k 확대 | 과거 15문항·33저장계획, k5 / k8 | hit recall .620→.690, evidence recall .734→.790 | 과거 답변 인용 쪽 기반 silver. 현재 gold .843과 직접 비교 불가 |
 
-근거: [가중치·공통어 원결과](../../data/runs/retrieval_stability_2026-10-14/robustness_04.json), [inventory](../../data/runs/inventory_2026-10-15/recall.json), [inventory + correspondence](../../data/runs/inventory_2026-10-15/recall_corr.json), [반복계획 범위 실험](../../data/runs/retrieval_noise_2026-10-15/noise_v1.json), [역할 가산](../../data/runs/retrieval_scope_2026-10-15/roleboost_r04.json), [통계표 모듈 통제 비교](../../data/runs/statistical_table_generalization_2026-10-14/compare_4.9.3_vs_4.9.4_vs_4.9.4-off.json), [과거 k 비교](../../data/runs/retrieval_stability_2026-10-14/run2.json).
+근거: 가중치·공통어 원결과 (`data/runs/retrieval_stability_2026-10-14/robustness_04.json`), inventory (`data/runs/inventory_2026-10-15/recall.json`), inventory + correspondence (`data/runs/inventory_2026-10-15/recall_corr.json`), [반복계획 범위 실험](../../data/runs/retrieval_noise_2026-10-15/noise_v1.json), [역할 가산](../../data/runs/retrieval_scope_2026-10-15/roleboost_r04.json), [통계표 모듈 통제 비교](../../data/runs/statistical_table_generalization_2026-10-14/compare_4.9.3_vs_4.9.4_vs_4.9.4-off.json), 과거 k 비교 (`data/runs/retrieval_stability_2026-10-14/run2.json`).
 
 현재 채택된 검색어는 사실당 영어 1개에 질문의 한정어를 보존한다. 다만 반복계획 측정은 그 최종 한정어 지시 전 단계다.
 
@@ -161,7 +161,7 @@ G′/H의 84.78/107.69초는 공유한 새 Docling·PP 검출 시간과 각 분�
 | 이전 계획기 | .877 / .824 / 9.8% | .650 / .525 / 27.5% |
 | 칸 축소·사실 검색어·식별자 유지 단계 | .941 / .941 / 0% | .619 / .400 / 42.5% |
 
-사실 정답 subset 개선과 QA 악화를 함께 보고해야 한다. 최종 4.10.3의 모든 조건부 질문이 안정적이라고 결론 내릴 수 없다. 원질문 anchor는 사실 정답 recall .931→.902로 낮아져 기본 꺼짐이며, 원질문 BM25 추가는 미측정 옵션이다. 근거: [최종 안정성 원결과](../../data/runs/stable_queries_2026-10-16/v2_final.json), [검색어 변경 기록](../RA_QUERY_HANDLING_LOG.md).
+사실 정답 subset 개선과 QA 악화를 함께 보고해야 한다. 최종 4.10.3의 모든 조건부 질문이 안정적이라고 결론 내릴 수 없다. 원질문 anchor는 사실 정답 recall .931→.902로 낮아져 기본 꺼짐이며, 원질문 BM25 추가는 미측정 옵션이다. 근거: 최종 안정성 원결과 (`data/runs/stable_queries_2026-10-16/v2_final.json`), [검색어 변경 기록](../RA_QUERY_HANDLING_LOG.md).
 
 pgvector 전환의 별도 일치 검사는 릴리스04 450회 비교에서 집합 449/450 일치였고 나머지 1건은 동점 차이였다. 문서 기록상 그룹 dense 검색 중앙값 17.6ms·p90 36ms, 저장 계획의 최종 검색 JSON은 파일 방식과 같았다. 이는 저장소 전환 검증이며 1차 전체·전체 API의 지연 개선 측정은 아니다. 근거: [현재 색인·저장소](../current/03_INDEX_CHUNK_EMBEDDING.md).
 
@@ -179,7 +179,7 @@ pgvector 전환의 별도 일치 검사는 릴리스04 450회 비교에서 집�
 
 `ask_unit`은 제품·기관 + 한국어 요청 사실, `fquery_unit`은 제품·기관 + 영어 사실 검색어다. 현재 방식은 하이브리드만 쓸 때보다 R@8 +12.8%p, ask_unit보다 +3.9%p다. 같은 풀의 상한이 .898이므로 1차 풀 누락과 풀 안 순위 손실을 분리할 수 있다. 이 수치는 **현재 채택된 리랭커 방식의 고정 계획 비교**로 인용한다.
 
-지연 타이머는 후보 풀 생성 뒤 시작하므로 1차 검색·워밍업·생성은 제외한 리랭커 추가 시간이다. 점수 캐시가 있어 일부 과거 변형의 매우 짧은 수치를 독립 실행 속도로 비교하기 어렵다. 원결과: [model40_bge.json](../../data/runs/retrieval_gold_2026-10-16/model40_bge.json). 타이머·평가: [retrieval_gold.py](../../eval/retrieval_gold.py), 캐시: [rerank.py](../../rag/rerank.py).
+지연 타이머는 후보 풀 생성 뒤 시작하므로 1차 검색·워밍업·생성은 제외한 리랭커 추가 시간이다. 점수 캐시가 있어 일부 과거 변형의 매우 짧은 수치를 독립 실행 속도로 비교하기 어렵다. 원결과: `model40_bge.json`. 타이머·평가: [retrieval_gold.py](../../eval/retrieval_gold.py), 캐시: [rerank.py](../../rag/retrieval/rerank.py).
 
 ### 6.2 풀 크기·모델·질의 비교
 

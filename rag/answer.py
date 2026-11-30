@@ -111,8 +111,11 @@ class Corpus:
     def release_encoder(self):
         self._emb = None
         import gc
-        import torch
         gc.collect()
+        try:
+            import torch
+        except ModuleNotFoundError:   # no torch, so no encoder was loaded and no GPU cache to free
+            return
         if torch.cuda.is_available():
             torch.cuda.empty_cache()
 
